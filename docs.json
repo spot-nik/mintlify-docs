@@ -62,7 +62,7 @@
           },
           {
             "group": "API Reference",
-            "openapi": "http://localhost:5000/api/public/v1/openapi.json"
+            "openapi": "https://live1-service-7042312-f94c764b.us.monday.app/api/public/v1/openapi.json"
           }
         ]
       },
