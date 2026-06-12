@@ -1,37 +1,102 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Spot-Nik Docs",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#EF2F68",
+    "light": "#FCB316",
+    "dark": "#36BA92"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "/logo/dark.svg",
   "navigation": {
-    "pages": [
+    "tabs": [
       {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
+        "tab": "Overview",
+        "icon": "house",
+        "groups": [
+          {
+            "group": "Spot-Nik",
+            "pages": ["index"]
+          }
+        ]
+      },
+      {
+        "tab": "SuperForm",
+        "icon": "/logo/superform.svg",
+        "groups": [
+          {
+            "group": "SuperForm",
+            "pages": ["superform/overview"]
+          }
+        ]
+      },
+      {
+        "tab": "SuperMail",
+        "icon": "/logo/supermail.svg",
+        "groups": [
+          {
+            "group": "SuperMail",
+            "pages": ["supermail/overview"]
+          }
+        ]
+      },
+      {
+        "tab": "SuperPlanner",
+        "icon": "/logo/superplanner.svg",
+        "groups": [
+          {
+            "group": "SuperPlanner",
+            "pages": ["superplanner/overview"]
+          },
+          {
+            "group": "MCP",
+            "pages": ["superplanner/mcp"]
+          },
+          {
+            "group": "API",
+            "pages": [
+              "superplanner/api/quickstart",
+              "superplanner/api/generate-token",
+              "superplanner/api/base-url"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "openapi": "http://localhost:5000/api/public/v1/openapi.json"
+          }
+        ]
+      },
+      {
+        "tab": "Workflow",
+        "icon": "/logo/workflow.svg",
+        "groups": [
+          {
+            "group": "Workflow",
+            "pages": ["workflow/overview"]
+          }
+        ]
+      },
+      {
+        "tab": "Inventory",
+        "icon": "/logo/inventory.svg",
+        "groups": [
+          {
+            "group": "Inventory",
+            "pages": ["inventory/overview"]
+          }
+        ]
+      },
+      {
+        "tab": "Reporting",
+        "icon": "/logo/reporting.svg",
+        "groups": [
+          {
+            "group": "Reporting",
+            "pages": ["reporting/overview"]
+          }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
+    ]
   },
   "logo": {
     "light": "/logo/light.svg",
@@ -41,32 +106,23 @@
     "links": [
       {
         "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "href": "mailto:support@spot-nik.com"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "label": "Visit spot-nik.com",
+      "href": "https://spot-nik.com"
     }
   },
   "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
-    ]
+    "options": ["copy", "view", "chatgpt", "claude", "perplexity", "mcp", "cursor", "vscode"]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "linkedin": "https://linkedin.com/company/spot-nik",
+      "youtube": "https://youtube.com/@spot-nik9599",
+      "website": "https://spot-nik.com"
     }
   }
 }
