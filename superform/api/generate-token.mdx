@@ -1,0 +1,43 @@
+---
+title: "Generate an API token"
+description: "Create an API token to connect AI agents to SuperForm."
+keywords: ["superform", "api token", "authentication", "api key", "mcp", "monday.com", "access token"]
+---
+
+API tokens let AI agents use SuperForm on your behalf through the [MCP server](/superform/mcp). An agent using your token can see and change the same forms you can.
+
+## Steps
+
+<Steps>
+  <Step title="Open SuperForm">
+    In monday.com, open a board view where SuperForm is installed.
+  </Step>
+  <Step title="Go to the Management tab">
+    Select the **Management** tab. Scroll to the **API tokens** card.
+  </Step>
+  <Step title="Generate a token">
+    Click **Generate token**, give it a name you'll recognize later, such as *Claude on my laptop*, and click **Generate**.
+  </Step>
+  <Step title="Copy the token and the MCP URL">
+    Copy both values from the **Save your token** window. You'll need them to [set up the MCP server](/superform/mcp).
+  </Step>
+</Steps>
+
+<Warning>
+  Your token is shown only once. Store it somewhere safe, such as a password manager. If you lose it, generate a new one.
+</Warning>
+
+## Manage your tokens
+
+The **API tokens** card lists your tokens with when they were created and last used. It never shows the full token again, only its first characters.
+
+To stop a token from working, click **Revoke** next to it and confirm. Any agent using it loses access right away.
+
+<Note>
+  Each person generates their own tokens. A token can only reach the forms in your monday.com account.
+</Note>
+
+## Next steps
+
+- [Set up the MCP server](/superform/mcp)
+- [See the available tools](/superform/mcp-tools)

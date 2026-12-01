@@ -1,0 +1,75 @@
+---
+title: "Available tools"
+description: "The tools the SuperForm MCP server gives your AI agent."
+keywords: ["superform", "mcp", "tools", "get_form", "get_board_info", "create_field", "monday.com", "forms"]
+---
+
+Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
+
+| Tool | What it does | Changes data |
+|------|--------------|--------------|
+| [`get_form`](#get_form) | Reads a form: its settings, pages, and questions | No |
+| [`get_board_info`](#get_board_info) | Reads a monday.com board: its columns and groups | No |
+| [`create_field`](#create_field) | Adds a new question to a form | Yes |
+
+## Find a form's id
+
+Most requests start with a form id. In SuperForm, copy your form's share link. The id is the part after `/form/`:
+
+```
+https://…/form/65f2a9c1e4b0d3a7f8c91b2e
+               └──────── form id ───────┘
+```
+
+## get_form
+
+Reads a form you own: its title, linked board, settings, pages, and questions.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+
+The result includes the form's `board_id` and each page's `id`. The agent uses them with the other tools.
+
+<Note>
+  A form's password is never returned, only whether one is set.
+</Note>
+
+## get_board_info
+
+Reads a monday.com board: its name, its groups, and every column with its type and settings, such as status and dropdown labels.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `board_id` | number | Yes | The monday.com board id. For a form's board, use the `board_id` from `get_form`. |
+
+## create_field
+
+Adds a new question to a form. It creates a **new column** on the form's monday.com board and adds the question at the end of the chosen page.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `title` | string | Yes | The question label people see |
+| `column_type` | string | Yes | The monday.com column type to create. See [Column types](#column-types). |
+| `page_id` | number | For multi-page forms | The page to add the question to, from `get_form`. Not needed when the form has one page. |
+| `required` | boolean | No | Whether the question must be answered. Default `false`. |
+| `description` | string | No | Help text shown under the question |
+| `scope` | string | No | `main` (default) for the form, or `subitems` for the subitems form |
+| `labels` | string[] | No | Options for `status` or `dropdown`, for example `["Accepted", "Pending"]` |
+| `status_labels_config` | object[] | No | For `status` only: labels with colors, for example `[{"label": "Done", "color": "done_green", "is_done": true}]`. Replaces `labels`. |
+| `signature` | boolean | No | For `file` only: show a signature pad instead of a file upload |
+| `linked_board_id` | string | For `board_relation` | The monday.com board to connect to. The board must already exist. |
+
+### Column types
+
+`text`, `long_text`, `numbers`, `date`, `status`, `dropdown`, `tags`, `checkbox`, `people`, `email`, `phone`, `link`, `location`, `country`, `rating`, `timeline`, `hour`, `world_clock`, `file`, `board_relation`
+
+<Warning>
+  `create_field` always adds a new column to your monday.com board. The MCP server can't delete columns or questions. To remove one, delete the column on the board in monday.com.
+</Warning>
+
+## Related
+
+- [Set up the MCP server](/superform/mcp)
+- [Generate an API token](/superform/api/generate-token)

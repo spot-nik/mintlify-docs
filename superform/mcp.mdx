@@ -1,0 +1,141 @@
+---
+title: "MCP Server"
+sidebarTitle: "Quickstart"
+description: "Let Claude, Cursor, or any AI agent read and build your SuperForm forms."
+keywords: ["superform", "mcp", "ai agent", "claude", "cursor", "windsurf", "vs code", "model context protocol", "monday.com", "forms"]
+---
+
+Connect **any AI agent** to SuperForm. Your agent can then read your forms and add new questions for you, for example: *"Add a required Full name question to my Job application form."*
+
+SuperForm hosts the MCP server for you. You only add its URL and your token to your AI client.
+
+## Prerequisites
+
+- SuperForm installed on your monday.com account, and opened at least once, so the app is authorized
+- A **SuperForm API token** and your **MCP URL**. You get both in the same place: [Generate an API token](/superform/api/generate-token)
+
+<Note>
+  The MCP URL depends on the region your monday.com account is hosted in. Always copy it from the **API tokens** card in SuperForm. If you connect to the wrong region, the server replies with the URL to use instead.
+</Note>
+
+## Setup
+
+In each example below, replace `YOUR_MCP_URL` with your MCP URL and `sf_xxx` with your token.
+
+<Tabs>
+  <Tab title="Claude Code">
+    Run this in your terminal:
+
+    ```bash
+    claude mcp add --transport http SuperForm YOUR_MCP_URL \
+      --header "Authorization: Bearer sf_xxx"
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    Add this to `.cursor/mcp.json` in your project, or to your global Cursor MCP config:
+
+    ```json
+    {
+      "mcpServers": {
+        "SuperForm": {
+          "url": "YOUR_MCP_URL",
+          "headers": {
+            "Authorization": "Bearer sf_xxx"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    Add this to `.vscode/mcp.json` in your project:
+
+    ```json
+    {
+      "servers": {
+        "SuperForm": {
+          "type": "http",
+          "url": "YOUR_MCP_URL",
+          "headers": {
+            "Authorization": "Bearer sf_xxx"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Windsurf">
+    Add this to `~/.codeium/windsurf/mcp_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "SuperForm": {
+          "serverUrl": "YOUR_MCP_URL",
+          "headers": {
+            "Authorization": "Bearer sf_xxx"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    Claude Desktop's config file only starts local servers, so it connects through the `mcp-remote` bridge. This requires **Node.js 18 or higher**.
+
+    Open **Claude Desktop** → **Settings** → **Developer** → **Edit Config**, and add:
+
+    ```json
+    {
+      "mcpServers": {
+        "SuperForm": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "mcp-remote",
+            "YOUR_MCP_URL",
+            "--header",
+            "Authorization:${SUPERFORM_AUTH}"
+          ],
+          "env": {
+            "SUPERFORM_AUTH": "Bearer sf_xxx"
+          }
+        }
+      }
+    }
+    ```
+
+    Restart Claude Desktop after saving.
+  </Tab>
+</Tabs>
+
+For any other MCP client, add a **Streamable HTTP** server with your MCP URL and this header:
+
+```
+Authorization: Bearer sf_xxx
+```
+
+## Try it
+
+Once your client shows the SuperForm tools, ask your agent something like:
+
+- *"Show me the questions on form `65f2a9c1e4b0d3a7f8c91b2e`."*
+- *"Which columns does that form's board have?"*
+- *"Add a required Phone question to the second page."*
+
+See [Available tools](/superform/mcp-tools) for everything the agent can do and how to find a form's id.
+
+## Troubleshooting
+
+| Error | What to do |
+|-------|------------|
+| `Unauthorized: missing Authorization header` | Your client isn't sending the token. Check the `Authorization` header in your config. |
+| `Unauthorized: invalid token` | The token is wrong or was revoked. Generate a new one. |
+| `Wrong region. Connect to: …` | Your account is hosted in another region. Replace your MCP URL with the one in the message. |
+| `Couldn't get monday.com access for this token's user` | Open SuperForm in monday.com once to authorize the app, then try again. |
+| `Form … not found` | Check the form id. You can only reach forms in your own monday.com account. |
+
+## Related
+
+- [Generate an API token](/superform/api/generate-token)
+- [Available tools](/superform/mcp-tools)
