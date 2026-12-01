@@ -1,7 +1,7 @@
 ---
 title: "Available tools"
 description: "The tools the SuperForm MCP server gives your AI agent."
-keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_board_info", "create_field", "update_field", "default value", "monday.com", "forms"]
+keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "default value", "monday.com", "forms"]
 ---
 
 Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
@@ -10,9 +10,13 @@ Your agent picks the right tool on its own from what you ask. This page explains
 |------|--------------|--------------|
 | [`list_forms`](#list_forms) | Lists your forms and finds one by name | No |
 | [`get_form`](#get_form) | Reads a form: its settings, pages, and questions | No |
+| [`get_form_link`](#get_form_link) | Gets the link people open to fill in a form, optionally with answers already filled in | No |
+| [`find_items`](#find_items) | Finds items on a form's board by name | No |
+| [`get_form_stats`](#get_form_stats) | Shows a form's submission numbers | No |
+| [`get_account_stats`](#get_account_stats) | Shows submission numbers across your account, and your busiest forms | No |
+| [`set_form_active`](#set_form_active) | Opens or closes a form for new answers | Yes |
 | [`get_board_info`](#get_board_info) | Reads a monday.com board: its columns and groups | No |
-| [`create_field`](#create_field) | Adds a new question to a form | Yes |
-| [`update_field`](#update_field) | Changes a question's label, help text, required setting, or default answer | Yes |
+| [`create_field`](#create_field) | Adds a new question to a form, optionally with a default answer | Yes |
 
 ## Find a form's id
 
@@ -53,6 +57,69 @@ The result includes the form's `board_id` and each page's `id`. The agent uses t
   A form's password is never returned, only whether one is set.
 </Note>
 
+## get_form_link
+
+Gets the public link people open to fill in a form, so you can share it by email, in a chat, or as a QR code. For example: *"Give me the link to my Event RSVP form"* or *"Make a link for each of these customers with their company already filled in"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `item_id` | number | No | For update forms only: the monday.com item the form opens on. Find it with [`find_items`](#find_items). |
+| `prefill` | object | No | Answers already filled in when the link opens, keyed by question id from `get_form`. For example `{"country_mm9mzw8n": "CA"}`. |
+
+The result also says whether the form is active. If it isn't, the link won't accept answers.
+
+With `item_id`, you get that item's personal link (`…/instance/…`), the same link SuperForm's monday.com automations add to items. An item always gets the same link, and the link doesn't show the form or item id. For example: *"Give me the update link for Acme Corp"*.
+
+Prefilled answers work on visible questions of the main form. People can still change them before submitting. The value format depends on the question type:
+
+| Question type | Value |
+|---------------|-------|
+| Text, long text, numbers, email, link | The plain value |
+| Date | `YYYY-MM-DD` |
+| Hour | `HH:mm` |
+| Checkbox | `true` or `false` |
+| Status | The label's index, for example `1` |
+| Dropdown, tags | Label ids, separated by commas |
+| People | Person ids, separated by commas |
+| Connect boards | Item ids, separated by commas |
+| Country | Country code, for example `CA` |
+
+## find_items
+
+Finds items on a form's monday.com board by name, so the agent can get an item's id without you looking it up. It returns up to 25 items, each with its id, name, and group. If more than one item matches, the agent asks you which one you mean.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id. The agent searches the form's board. |
+| `search` | string | Yes | Text the item's name contains. Not case-sensitive. |
+
+## get_form_stats
+
+Shows a form's submission numbers: the total, how many arrived recently, how many came through items' personal links, and when the last one arrived. For example: *"How many submissions did my Event RSVP form get this month?"*
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `days` | number | No | How far back "recently" goes, in days, from 1 to 365. Default `30`. |
+
+## get_account_stats
+
+Shows submission numbers across your whole monday.com account for a period, and the 20 forms with the most submissions. For example: *"Which of my forms got the most answers in the last week?"* Forms with no submissions in the period aren't listed.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `days` | number | No | The period, in days, from 1 to 365. Default `30`. |
+
+## set_form_active
+
+Opens or closes a form for new answers. People who open a closed form see *Form is not active*. Nothing else changes: the questions, settings, and link stay the same, so you can reopen the form at any time. For example: *"Close the registration form"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `active` | boolean | Yes | `true` to open the form, `false` to close it |
+
 ## get_board_info
 
 Reads a monday.com board: its name, its groups, and every column with its type and settings, such as status and dropdown labels.
@@ -63,7 +130,7 @@ Reads a monday.com board: its name, its groups, and every column with its type a
 
 ## create_field
 
-Adds a new question to a form. It creates a **new column** on the form's monday.com board and adds the question at the end of the chosen page.
+Adds a new question to a form. It creates a **new column** on the form's monday.com board and adds the question at the end of the chosen page. For example: *"Add a Country question with Canada as the default"*.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -71,44 +138,40 @@ Adds a new question to a form. It creates a **new column** on the form's monday.
 | `title` | string | Yes | The question label people see |
 | `column_type` | string | Yes | The monday.com column type to create. See [Column types](#column-types). |
 | `page_id` | number | For multi-page forms | The page to add the question to, from `get_form`. Not needed when the form has one page. |
-| `required` | boolean | No | Whether the question must be answered. Default `false`. |
 | `description` | string | No | Help text shown under the question |
 | `scope` | string | No | `main` (default) for the form, or `subitems` for the subitems form |
 | `labels` | string[] | No | Options for `status` or `dropdown`, for example `["Accepted", "Pending"]` |
 | `status_labels_config` | object[] | No | For `status` only: labels with colors, for example `[{"label": "Done", "color": "done_green", "is_done": true}]`. Replaces `labels`. |
 | `signature` | boolean | No | For `file` only: show a signature pad instead of a file upload |
 | `linked_board_id` | string | For `board_relation` | The monday.com board to connect to. The board must already exist. |
+| `prefill_value` | object | No | A default answer, already filled in when the form opens. People can still change it. See [Default answers](#default-answers). |
 
 ### Column types
 
 `text`, `long_text`, `numbers`, `date`, `status`, `dropdown`, `tags`, `checkbox`, `people`, `email`, `phone`, `link`, `location`, `country`, `rating`, `timeline`, `hour`, `world_clock`, `file`, `board_relation`
 
+### Default answers
+
+`prefill_value` is always `{"value": …, "text": "…"}`, where `text` is what people see. The `value` depends on the column type:
+
+| Column type | `value` | Example |
+|-------------|---------|---------|
+| `text`, `long_text`, `email` | The text | `{"value": "Acme", "text": "Acme"}` |
+| `numbers`, `rating` | A number | `{"value": 5, "text": "5"}` |
+| `checkbox` | `true` or `false` | `{"value": true, "text": "Yes"}` |
+| `status` | The label text | `{"value": "Pending", "text": "Pending"}` |
+| `country` | Country code | `{"value": "CA", "text": "Canada"}` |
+| `date`, `hour` | A date and time in ISO 8601 | `{"value": "2026-12-24T00:00:00.000Z", "text": "12/24/2026"}` |
+
+A default answer is a fixed value: a date can't default to "today". Defaults aren't possible on `dropdown` columns, because their label ids only exist after the column is created, or on `file` columns.
+
+The MCP server sets a default only when it creates the question. To add or change the default of an existing question, use the SuperForm builder.
+
+New questions are always optional. To make a question required, use the SuperForm builder.
+
 <Warning>
   `create_field` always adds a new column to your monday.com board. The MCP server can't delete columns or questions. To remove one, delete the column on the board in monday.com.
 </Warning>
-
-## update_field
-
-Changes one setting of an existing question. The agent calls it once for each setting it changes. For example, *"Add a Country question with Canada as the default"* takes two calls: `create_field`, then `update_field` to set the default.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `form_id` | string | Yes | The form's id |
-| `field_id` | string | Yes | The question's column id, from `get_form` or `create_field` |
-| `key` | string | Yes | What to change: `title`, `description`, `required`, or `prefill_value` |
-| `value` | any | Yes | The new value. See the table below. |
-| `scope` | string | No | `main` (default) for the form, or `subitems` for the subitems form |
-
-| `key` | `value` |
-|-------|---------|
-| `title` | The new label. Can't be empty. |
-| `description` | The new help text, or `null` to remove it |
-| `required` | `true` or `false` |
-| `prefill_value` | The default answer, as `{"value": …, "text": "…"}`, or `null` to remove it. For example, a country: `{"value": "CA", "text": "Canada"}` |
-
-<Note>
-  A default answer is a fixed value. A date can't default to "today": it needs a real date. Defaults aren't supported on file, mirror, subitems, and formula questions.
-</Note>
 
 ## Related
 
