@@ -1,25 +1,43 @@
 ---
 title: "Available tools"
 description: "The tools the SuperForm MCP server gives your AI agent."
-keywords: ["superform", "mcp", "tools", "get_form", "get_board_info", "create_field", "monday.com", "forms"]
+keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_board_info", "create_field", "update_field", "default value", "monday.com", "forms"]
 ---
 
 Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
 
 | Tool | What it does | Changes data |
 |------|--------------|--------------|
+| [`list_forms`](#list_forms) | Lists your forms and finds one by name | No |
 | [`get_form`](#get_form) | Reads a form: its settings, pages, and questions | No |
 | [`get_board_info`](#get_board_info) | Reads a monday.com board: its columns and groups | No |
 | [`create_field`](#create_field) | Adds a new question to a form | Yes |
+| [`update_field`](#update_field) | Changes a question's label, help text, required setting, or default answer | Yes |
 
 ## Find a form's id
 
-Most requests start with a form id. In SuperForm, copy your form's share link. The id is the part after `/form/`:
+Most requests need a form id. You usually don't have to find it yourself: name the form, for example *"my Job application form"*, and your agent looks it up with [`list_forms`](#list_forms).
+
+To give the id directly, copy your form's share link in SuperForm. The id is the part after `/form/`:
 
 ```
 https://…/form/65f2a9c1e4b0d3a7f8c91b2e
                └──────── form id ───────┘
 ```
+
+## list_forms
+
+Lists the forms in your monday.com account, newest first, with each form's id, title, linked board, and whether it's active. It returns up to 50 forms. If more exist, the agent narrows the list with `search`.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `search` | string | No | Only forms whose title contains this text. Not case-sensitive. |
+
+If more than one form matches, the agent asks you which one you mean.
+
+<Note>
+  Subitems forms aren't listed on their own. The agent reaches them through their main form.
+</Note>
 
 ## get_form
 
@@ -68,6 +86,29 @@ Adds a new question to a form. It creates a **new column** on the form's monday.
 <Warning>
   `create_field` always adds a new column to your monday.com board. The MCP server can't delete columns or questions. To remove one, delete the column on the board in monday.com.
 </Warning>
+
+## update_field
+
+Changes one setting of an existing question. The agent calls it once for each setting it changes. For example, *"Add a Country question with Canada as the default"* takes two calls: `create_field`, then `update_field` to set the default.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `field_id` | string | Yes | The question's column id, from `get_form` or `create_field` |
+| `key` | string | Yes | What to change: `title`, `description`, `required`, or `prefill_value` |
+| `value` | any | Yes | The new value. See the table below. |
+| `scope` | string | No | `main` (default) for the form, or `subitems` for the subitems form |
+
+| `key` | `value` |
+|-------|---------|
+| `title` | The new label. Can't be empty. |
+| `description` | The new help text, or `null` to remove it |
+| `required` | `true` or `false` |
+| `prefill_value` | The default answer, as `{"value": …, "text": "…"}`, or `null` to remove it. For example, a country: `{"value": "CA", "text": "Canada"}` |
+
+<Note>
+  A default answer is a fixed value. A date can't default to "today": it needs a real date. Defaults aren't supported on file, mirror, subitems, and formula questions.
+</Note>
 
 ## Related
 
