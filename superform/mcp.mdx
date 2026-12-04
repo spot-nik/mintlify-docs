@@ -2,34 +2,56 @@
 title: "MCP Server"
 sidebarTitle: "Quickstart"
 description: "Let Claude, Cursor, or any AI agent read and build your SuperForm forms."
-keywords: ["superform", "mcp", "ai agent", "claude", "cursor", "windsurf", "vs code", "model context protocol", "monday.com", "forms"]
+keywords: ["superform", "mcp", "ai agent", "claude", "cursor", "windsurf", "vs code", "model context protocol", "monday.com", "forms", "oauth"]
 ---
 
 Connect **any AI agent** to SuperForm. Your agent can then read your forms and add new questions for you, for example: *"Add a Country question to my Job application form, with Canada as the default."*
 
-SuperForm hosts the MCP server for you. You only add its URL and your token to your AI client.
+SuperForm hosts the MCP server for you. You add its URL to your AI client and sign in with your monday.com account. There's no token to generate and no config file to edit by hand.
 
 ## Prerequisites
 
-- SuperForm installed on your monday.com account, and opened at least once, so the app is authorized
-- A **SuperForm API token** and your **MCP URL**. You get both in the same place: [Generate an API token](/superform/api/generate-token)
+- SuperForm installed on your monday.com account
+- An AI client that supports remote MCP servers, such as Claude, Cursor, VS Code or Windsurf
+
+## Your MCP URL
+
+Use the URL for the region your monday.com account is hosted in:
+
+{/* TODO: fill in each region's SuperForm backend URL before publishing. */}
+
+| Region | MCP URL |
+|--------|---------|
+| Europe | `https://EU_SUPERFORM_BACKEND/mcp` |
+| United States | `https://US_SUPERFORM_BACKEND/mcp` |
+| Israel | `https://IL_SUPERFORM_BACKEND/mcp` |
 
 <Note>
-  The MCP URL depends on the region your monday.com account is hosted in. Always copy it from the **API tokens** card in SuperForm. If you connect to the wrong region, the server replies with the URL to use instead.
+  If you connect with another region's URL, you can sign in, but you won't see your forms. Switch to the URL for your region.
 </Note>
 
 ## Setup
 
-In each example below, replace `YOUR_MCP_URL` with your MCP URL and `sf_xxx` with your token.
+In each example below, replace `YOUR_MCP_URL` with your MCP URL. The first time the agent uses SuperForm, your client opens a sign-in window. See [Sign in](#sign-in).
 
 <Tabs>
+  <Tab title="Claude">
+    For Claude on the web, Claude Desktop and the Claude mobile apps:
+
+    1. Open **Settings** → **Connectors** → **Add custom connector**.
+    2. Enter **SuperForm** as the name and your MCP URL as the URL, then click **Add**.
+    3. Click **Connect** next to SuperForm and [sign in](#sign-in).
+
+    On Team and Enterprise plans, an owner may need to add the connector for the organization first.
+  </Tab>
   <Tab title="Claude Code">
     Run this in your terminal:
 
     ```bash
-    claude mcp add --transport http SuperForm YOUR_MCP_URL \
-      --header "Authorization: Bearer sf_xxx"
+    claude mcp add --transport http SuperForm YOUR_MCP_URL
     ```
+
+    Then start Claude Code, run `/mcp`, select **SuperForm** and choose **Authenticate**.
   </Tab>
   <Tab title="Cursor">
     Add this to `.cursor/mcp.json` in your project, or to your global Cursor MCP config:
@@ -38,10 +60,7 @@ In each example below, replace `YOUR_MCP_URL` with your MCP URL and `sf_xxx` wit
     {
       "mcpServers": {
         "SuperForm": {
-          "url": "YOUR_MCP_URL",
-          "headers": {
-            "Authorization": "Bearer sf_xxx"
-          }
+          "url": "YOUR_MCP_URL"
         }
       }
     }
@@ -55,10 +74,7 @@ In each example below, replace `YOUR_MCP_URL` with your MCP URL and `sf_xxx` wit
       "servers": {
         "SuperForm": {
           "type": "http",
-          "url": "YOUR_MCP_URL",
-          "headers": {
-            "Authorization": "Bearer sf_xxx"
-          }
+          "url": "YOUR_MCP_URL"
         }
       }
     }
@@ -71,71 +87,58 @@ In each example below, replace `YOUR_MCP_URL` with your MCP URL and `sf_xxx` wit
     {
       "mcpServers": {
         "SuperForm": {
-          "serverUrl": "YOUR_MCP_URL",
-          "headers": {
-            "Authorization": "Bearer sf_xxx"
-          }
+          "serverUrl": "YOUR_MCP_URL"
         }
       }
     }
     ```
-  </Tab>
-  <Tab title="Claude Desktop">
-    Claude Desktop's config file only starts local servers, so it connects through the `mcp-remote` bridge. This requires **Node.js 18 or higher**.
-
-    Open **Claude Desktop** → **Settings** → **Developer** → **Edit Config**, and add:
-
-    ```json
-    {
-      "mcpServers": {
-        "SuperForm": {
-          "command": "npx",
-          "args": [
-            "-y",
-            "mcp-remote",
-            "YOUR_MCP_URL",
-            "--header",
-            "Authorization:${SUPERFORM_AUTH}"
-          ],
-          "env": {
-            "SUPERFORM_AUTH": "Bearer sf_xxx"
-          }
-        }
-      }
-    }
-    ```
-
-    Restart Claude Desktop after saving.
   </Tab>
 </Tabs>
 
-For any other MCP client, add a **Streamable HTTP** server with your MCP URL and this header:
+For any other client, add a **remote (Streamable HTTP) MCP server** with your MCP URL. The client finds the sign-in on its own.
 
-```
-Authorization: Bearer sf_xxx
-```
+## Sign in
+
+Your client opens a browser window with two screens:
+
+<Steps>
+  <Step title="Allow your AI client">
+    SuperForm asks whether to connect your client, for example **Claude Code**, and lists what it will be able to do. Check the client's name, then click **Allow and continue**.
+  </Step>
+  <Step title="Authorize with monday.com">
+    monday.com asks you to authorize SuperForm. Sign in if needed, then click **Authorize**.
+  </Step>
+</Steps>
+
+You'll see **Authentication successful**. Close the window and go back to your client.
+
+Your agent works as you: it sees the forms in your monday.com account and can only change boards you can change in monday.com. Your monday.com credentials stay with SuperForm and are never shared with the AI client.
 
 ## Try it
 
 Once your client shows the SuperForm tools, ask your agent something like:
 
-- *"Show me the questions on form `65f2a9c1e4b0d3a7f8c91b2e`."*
+- *"List my SuperForm forms."*
+- *"Show me the questions on my Job application form."*
 - *"Which columns does that form's board have?"*
 - *"Add a Phone question to the second page."*
 
-See [Available tools](/superform/mcp-tools) for everything the agent can do and how to find a form's id.
+See [Available tools](/superform/mcp-tools) for everything the agent can do.
+
+## Disconnect
+
+Remove the SuperForm server or connector from your AI client. To connect again later, add it again and sign in.
 
 ## Troubleshooting
 
-| Error | What to do |
-|-------|------------|
-| `Unauthorized: missing Authorization header` | Your client isn't sending the token. Check the `Authorization` header in your config. |
-| `Unauthorized: invalid token` | The token is wrong or was revoked. Generate a new one. |
-| `Wrong region. Connect to: …` | Your account is hosted in another region. Replace your MCP URL with the one in the message. |
-| `Couldn't get monday.com access for this token's user` | Open SuperForm in monday.com once to authorize the app, then try again. |
-| `Form … not found` | Check the form id. You can only reach forms in your own monday.com account. |
+| Problem | What to do |
+|---------|------------|
+| `redirect_uri is not registered for this app` on the monday.com screen | You're using an MCP URL that isn't set up for sign-in. Check the URL against the table above. |
+| `Authorization session mismatch` | The sign-in window was opened from an old or shared link. Start the connection again from your AI client. |
+| `Invalid or expired authorization transaction` | The sign-in took too long. Start the connection again from your AI client. |
+| Signed in, but no forms are listed | Your account is hosted in another region. Switch to the MCP URL for your region. |
+| `Form … not found` | Check the form name or id. You can only reach forms in your own monday.com account. |
 
 ## Related
 
-- [Generate an API token](/superform/api/generate-token)
 - [Available tools](/superform/mcp-tools)

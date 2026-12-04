@@ -32,8 +32,7 @@
             "group": "MCP",
             "pages": [
               "superform/mcp",
-              "superform/mcp-tools",
-              "superform/api/generate-token"
+              "superform/mcp-tools"
             ]
           }
         ]
