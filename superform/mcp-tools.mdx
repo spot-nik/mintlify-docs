@@ -1,7 +1,7 @@
 ---
 title: "Available tools"
 description: "The tools the SuperForm MCP server gives your AI agent."
-keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "password", "response limit", "default value", "monday.com", "forms"]
+keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "get_form_texts", "translate_form", "translate", "language", "hebrew", "password", "response limit", "default value", "monday.com", "forms"]
 ---
 
 Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
@@ -27,6 +27,8 @@ Your agent picks the right tool on its own from what you ask. This page explains
 | [`update_form`](#update_form) | Renames a form or changes its description | Yes |
 | [`update_form_settings`](#update_form_settings) | Changes form settings: buttons, thank-you message, colors, redirect, insert or update mode, PDF | Yes |
 | [`update_restriction_settings`](#update_restriction_settings) | Changes who can open or submit a form: password, CAPTCHA, dates, response limit, per-item rules | Yes |
+| [`get_form_texts`](#get_form_texts) | Reads every text on a form, ready to translate | No |
+| [`translate_form`](#translate_form) | Translates a whole form and switches its language | Yes |
 
 <Warning>
   Changes are saved right away, and there's no undo from your AI agent. Ask the agent to tell you what it will change first, or review the form in SuperForm afterwards.
@@ -326,6 +328,30 @@ Changes one access restriction from the builder's Restrictions tab. For example:
 | `dateRestrictionPerItem` | `{"startDateColumnId": "<date column>", "endDateColumnId": "<date column>"}` | Update |
 
 Columns and labels are checked against your board. A wrong column type or a label that doesn't exist is rejected, and the error lists the valid ones. `get_form` shows whether a password is set, but never the password itself.
+
+## get_form_texts
+
+Reads every text on a form that can be translated: the title and description, page names, question and widget texts, button labels, and the thank-you message, plus the same texts on its subitems form. The agent uses it before [`translate_form`](#translate_form).
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+
+## translate_form
+
+Translates a whole form and switches its language. For example: *"Translate this form to Hebrew"* or *"Switch the form to German, the questions are already in German"*.
+
+Your agent translates the texts itself and SuperForm saves them. The form's language also changes the built-in texts people see (Next and Back buttons, placeholders, error messages, date pickers), and Hebrew turns on the right-to-left layout.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `language` | string | Yes | `en`, `he`, `nl`, `de`, `pt`, `ja`, `it`, `fr`, or `es` |
+| `translations` | object | No | The translated texts. Left out when you only want the language switched. |
+
+<Warning>
+  The current texts are replaced and can't be undone from your agent. Status and dropdown labels come from your monday.com board, so they aren't translated.
+</Warning>
 
 ## Related
 
