@@ -1,7 +1,7 @@
 ---
 title: "Available tools"
 description: "The tools the SuperForm MCP server gives your AI agent."
-keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "default value", "monday.com", "forms"]
+keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "default value", "monday.com", "forms"]
 ---
 
 Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
@@ -17,6 +17,19 @@ Your agent picks the right tool on its own from what you ask. This page explains
 | [`set_form_active`](#set_form_active) | Opens or closes a form for new answers | Yes |
 | [`get_board_info`](#get_board_info) | Reads a monday.com board: its columns and groups | No |
 | [`create_field`](#create_field) | Adds a new question to a form, optionally with a default answer | Yes |
+| [`update_field`](#update_field) | Changes a question: title, description, required, hidden, read-only, conditions, default answer | Yes |
+| [`update_field_type_settings`](#update_field_type_settings) | Changes settings of one question type, such as visible labels, single-select, min and max, or date format | Yes |
+| [`update_subitem_display`](#update_subitem_display) | Changes how subitems are shown | Yes |
+| [`create_widget`](#create_widget) | Adds text, a divider, an image, a video, or an embedded page | Yes |
+| [`update_widget`](#update_widget) | Changes a widget's content or style | Yes |
+| [`update_page`](#update_page) | Renames a page, changes its settings, or reorders its questions | Yes |
+| [`reorganize_pages`](#reorganize_pages) | Adds, merges, splits, or reorders pages, and moves questions between them | Yes |
+| [`update_form`](#update_form) | Renames a form or changes its description | Yes |
+| [`update_form_settings`](#update_form_settings) | Changes form settings: buttons, thank-you message, colors, redirect, insert or update mode, PDF | Yes |
+
+<Warning>
+  Changes are saved right away, and there's no undo from your AI agent. Ask the agent to tell you what it will change first, or review the form in SuperForm afterwards.
+</Warning>
 
 ## Find a form's id
 
@@ -31,7 +44,7 @@ https://…/form/65f2a9c1e4b0d3a7f8c91b2e
 
 ## list_forms
 
-Lists the forms in your monday.com account, newest first, with each form's id, title, linked board, and whether it's active. It returns up to 50 forms. If more exist, the agent narrows the list with `search`.
+Lists the forms in your monday.com account, newest first, with each form's id, title, linked board, type (insert or update), and whether it's active. It returns up to 50 forms. If more exist, the agent narrows the list with `search`.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -165,13 +178,127 @@ Adds a new question to a form. It creates a **new column** on the form's monday.
 
 A default answer is a fixed value: a date can't default to "today". Defaults aren't possible on `dropdown` columns, because their label ids only exist after the column is created, or on `file` columns.
 
-The MCP server sets a default only when it creates the question. To add or change the default of an existing question, use the SuperForm builder.
+To add or change the default of an existing question, use [`update_field`](#update_field).
 
-New questions are always optional. To make a question required, use the SuperForm builder.
+New questions start optional. The agent makes one required with [`update_field`](#update_field), and moves it to another position with [`update_page`](#update_page).
 
 <Warning>
   `create_field` always adds a new column to your monday.com board. The MCP server can't delete columns or questions. To remove one, delete the column on the board in monday.com.
 </Warning>
+
+## update_field
+
+Changes one property of a question. For example: *"Make the Email question required"* or *"Show the Reason question only when Status is Rejected"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `field_id` | string | Yes | The question's id, from `get_form` |
+| `key` | string | Yes | What to change: `title`, `description`, `required`, `hidden`, `allow_update` (read-only when `false`), `conditional_question_condition`, `prefill_value` (default answer), `source_board` / `source_column` / `source_filter` (options from another board), `signature` and `show_board_files` (file questions) |
+| `value` | any | Yes | The new value. `null` removes a condition, default, or filter. |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+Conditions use status, checkbox, or dropdown questions of the same form. A label that doesn't exist on the board is rejected, and the error lists the valid ones.
+
+## update_field_type_settings
+
+Changes a setting that only one question type has. For example: *"Let people pick only one option in the Size dropdown"* or *"Fill the Date question with today's date"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `field_id` | string | Yes | The question's id, from `get_form` |
+| `key` | string | Yes | The setting. It must belong to the question's type (see below). |
+| `value` | any | Yes | The new value |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+| Question type | Settings |
+|---------------|----------|
+| Status | `label_whitelist`, `list_view`, `allow_add_label` |
+| Dropdown | `single_select`, `list_view`, `label_whitelist`, `sort_order`, `allow_add_label` |
+| Checkbox | `enable_label`, `label` |
+| Numbers | `min_value`, `max_value`, `min_value_column`, `max_value_column` |
+| People | `single_select`, `show_guests`, `show_teams`, `people_whitelist`, `extract_people_from_team` |
+| Date | `allow_time`, `now_as_default`, `date_format` |
+| Hour | `is_am_pm`, `now_as_default` |
+| Connect boards | `single_select`, `view_type`, `included_columns`, `card_image_column`, `conditional` |
+
+<Tip>
+  Settings that need monday.com user, team, or board ids, such as `people_whitelist`, work best when monday.com's own MCP server is connected too. The agent looks the ids up there. Without it, the agent asks you for them.
+</Tip>
+
+## update_subitem_display
+
+Changes how the subitems question is shown: as a table or a list (`showSubitemsAsTable`), the add button's label (`subitemButtonText`), and which subitem question names each row (`subitemDisplayName`). Parameters: `form_id`, `key`, `value`.
+
+To change the subitems' own questions, the agent uses the other tools with `scope` set to `subitems`.
+
+## create_widget
+
+Adds a display-only element. Widgets have no monday.com column and collect no answers. For example: *"Add a divider called Contact details on page 2"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `widget_type` | string | Yes | `text_block`, `text_editor`, `divider`, `image`, `video`, or `iframe` |
+| `title` | string | Yes | The widget's label. For a divider, the text on the line. |
+| `page_id` | number | For multi-page forms | The page to add it to, from `get_form` |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+## update_widget
+
+Changes one property of a widget: `title`, `hidden`, `content` (text widgets), divider style (`divider_color`, `divider_text_orientation`, `divider_kind`, `divider_block_background`), `video_url` and `video_aspect_ratio`, `iframe_url` and `iframe_size`, or `image_url` and `image_orientation`. Parameters: `form_id`, `field_id`, `key`, `value`, `scope`.
+
+YouTube and Vimeo share links are converted to embed links automatically.
+
+## update_page
+
+Changes one page. For example: *"Rename page 2 to Payment"* or *"Move the Phone question under Email"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `page_id` | number | Yes | The page's id, from `get_form` |
+| `key` | string | Yes | `name`, `description`, `fields_order` (the order of questions on the page), or `settings` (`showPageHeader`, `showFormHeader`, `hidden`, `conditionalQuestion`) |
+| `value` | any | Yes | The new value |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+Every question on the page must stay on it. To move questions to another page, the agent uses [`reorganize_pages`](#reorganize_pages).
+
+## reorganize_pages
+
+Replaces the form's list of pages at once, to add, merge, split, delete, or reorder pages, or move questions between them. For example: *"Split this form into Personal details and Payment pages"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `pages` | object[] | Yes | The full, final list of pages, each with `id`, `name`, `description`, `fields_order`, and `settings` |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+Every question must stay on a page, and at least one page must stay visible. To take questions out of view, the agent moves them to a hidden page.
+
+## update_form
+
+Renames a form (`title`) or changes its description (`description`). Parameters: `form_id`, `key`, `value`.
+
+## update_form_settings
+
+Changes one form setting. For example: *"Change the submit button to Send"* or *"Redirect people to our website after they submit"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `key` | string | Yes | The setting (see below) |
+| `value` | any | Yes | The new value. `""` or `null` removes optional settings. |
+
+| Area | Settings |
+|------|----------|
+| Submit and thank-you | `submitText`, `submitAgainText`, `successMessage`, `successDescription`, `redirectUrlOnSubmit`, `clearOnSubmit`, `hideSubmitAgainButton`, `hideAnimation` |
+| Look | `color`, `buttonColor`, `showLogo`, `rtl`, `overwriteDisplayName` |
+| Form mode | `type` (`insert` or `update`), and for update forms `selectByColumn` and `formFilters` |
+| PDF | `allowPdfDownload`, `pdfColumn`, `pdfDownloadFileNameType`, `pdfDownloadFileName`, `pdfDownloadFileNameColumnId`, `pdfSuperform` (default PDF style), `fileType` |
+
+Access restrictions, such as a password or a response limit, aren't changed here.
 
 ## Related
 
