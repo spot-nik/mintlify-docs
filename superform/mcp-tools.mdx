@@ -1,7 +1,7 @@
 ---
 title: "Available tools"
 description: "The tools the SuperForm MCP server gives your AI agent."
-keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "default value", "monday.com", "forms"]
+keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "password", "response limit", "default value", "monday.com", "forms"]
 ---
 
 Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
@@ -26,6 +26,7 @@ Your agent picks the right tool on its own from what you ask. This page explains
 | [`reorganize_pages`](#reorganize_pages) | Adds, merges, splits, or reorders pages, and moves questions between them | Yes |
 | [`update_form`](#update_form) | Renames a form or changes its description | Yes |
 | [`update_form_settings`](#update_form_settings) | Changes form settings: buttons, thank-you message, colors, redirect, insert or update mode, PDF | Yes |
+| [`update_restriction_settings`](#update_restriction_settings) | Changes who can open or submit a form: password, CAPTCHA, dates, response limit, per-item rules | Yes |
 
 <Warning>
   Changes are saved right away, and there's no undo from your AI agent. Ask the agent to tell you what it will change first, or review the form in SuperForm afterwards.
@@ -298,7 +299,33 @@ Changes one form setting. For example: *"Change the submit button to Send"* or *
 | Form mode | `type` (`insert` or `update`), and for update forms `selectByColumn` and `formFilters` |
 | PDF | `allowPdfDownload`, `pdfColumn`, `pdfDownloadFileNameType`, `pdfDownloadFileName`, `pdfDownloadFileNameColumnId`, `pdfSuperform` (default PDF style), `fileType` |
 
-Access restrictions, such as a password or a response limit, aren't changed here.
+Access restrictions, such as a password or a response limit, are changed with [`update_restriction_settings`](#update_restriction_settings).
+
+## update_restriction_settings
+
+Changes one access restriction from the builder's Restrictions tab. For example: *"Close the form after 100 answers"* or *"Only accept answers until the end of March"*. These decide who can use your form, so every change needs your approval. If your AI client can show SuperForm's approval dialog, you approve there. Otherwise nothing is saved on the first call: the agent shows you the change and saves it only after you say yes.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `key` | string | Yes | The restriction (see below) |
+| `value` | any | Yes | The new value. `null` removes the restriction. |
+| `confirmed` | boolean | No | Set by the agent only on the second call, after you said yes |
+
+| Restriction | Value | Forms |
+|-------------|-------|-------|
+| `password` | The password people must enter. `""` or `null` removes it. Only the form's owner can change it. | All |
+| `allowCaptcha` | `true` to require a CAPTCHA | All |
+| `allowEditByBoardOwnersOnly` | `true` so only the board's owners can edit | All |
+| `dateRestriction` | `{"startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD"}`. Either date can be `null`. | All |
+| `responseLimit` | Maximum number of answers, 1 or more | All |
+| `saveAsDraft` | `true` lets people save a draft | Insert |
+| `statusRestriction` | `{"isEnabled": true, "columnId": "<status column>", "value": ["<label>"]}`. With `true` the form opens only for items with these labels; with `false` it's blocked for them. | Update |
+| `passwordColumnId` | A text or item ID column holding each item's own password | Update |
+| `responseLimitColumnId` | A numbers column holding each item's own answer limit | Update |
+| `dateRestrictionPerItem` | `{"startDateColumnId": "<date column>", "endDateColumnId": "<date column>"}` | Update |
+
+Columns and labels are checked against your board. A wrong column type or a label that doesn't exist is rejected, and the error lists the valid ones. `get_form` shows whether a password is set, but never the password itself.
 
 ## Related
 
