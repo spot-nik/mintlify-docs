@@ -45,13 +45,13 @@ https://…/form/65f2a9c1e4b0d3a7f8c91b2e
 
 ## list_forms
 
-Lists the forms in your monday.com account, newest first, with each form's id, title, linked board, type (insert or update), and whether it's active. It returns up to 50 forms. If more exist, the agent narrows the list with `search`.
+Lists the forms in your monday.com account, newest first, with each form's id, title, linked board and its name, type (insert or update), whether it's active, and the date it was created. It returns up to 50 forms. If more exist, the agent narrows the list with `search`.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `search` | string | No | Only forms whose title contains this text. Not case-sensitive. |
 
-If more than one form matches, the agent asks you which one you mean.
+If exactly one form matches, the agent uses it. If more than one matches, it asks you which one, describing them by board, type and created date. You can also paste the form's link instead of its name: the agent reads the form id from it. After you pick a form, the agent keeps using it for the rest of the conversation until you name another one.
 
 <Note>
   Subitems forms aren't listed on their own. The agent reaches them through their main form.
