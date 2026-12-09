@@ -1,7 +1,7 @@
 ---
 title: "Available tools"
 description: "The tools the SuperForm MCP server gives your AI agent."
-keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "get_form_texts", "translate_form", "translate", "language", "hebrew", "password", "response limit", "default value", "monday.com", "forms"]
+keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "get_form_texts", "translate_form", "create_docx_template", "read_docx_template", "insert_docx_merge_fields", "edit_docx_text", "remove_pdf_template", "pdf", "contract", "document template", "translate", "language", "hebrew", "password", "response limit", "default value", "monday.com", "forms"]
 ---
 
 Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
@@ -29,6 +29,11 @@ Your agent picks the right tool on its own from what you ask. This page explains
 | [`update_restriction_settings`](#update_restriction_settings) | Changes who can open or submit a form: password, CAPTCHA, dates, response limit, per-item rules | Yes |
 | [`get_form_texts`](#get_form_texts) | Reads every text on a form, ready to translate | No |
 | [`translate_form`](#translate_form) | Translates a whole form and switches its language | Yes |
+| [`read_docx_template`](#read_docx_template) | Reads a form's document template (its Custom PDF) as text | No |
+| [`create_docx_template`](#create_docx_template) | Writes a document template, such as a contract, filled in with each person's answers | Yes |
+| [`insert_docx_merge_fields`](#insert_docx_merge_fields) | Adds questions into an existing document template | Yes |
+| [`edit_docx_text`](#edit_docx_text) | Changes wording in a document template, keeping the rest | Yes |
+| [`remove_pdf_template`](#remove_pdf_template) | Removes a form's PDF template | Yes |
 
 <Warning>
   Changes are saved right away, and there's no undo from your AI agent. Ask the agent to tell you what it will change first, or review the form in SuperForm afterwards.
@@ -352,6 +357,67 @@ Your agent translates the texts itself and SuperForm saves them. The form's lang
 <Warning>
   The current texts are replaced and can't be undone from your agent. Status and dropdown labels come from your monday.com board, so they aren't translated.
 </Warning>
+
+## read_docx_template
+
+Reads a form's document template as text, with each question shown as `{{{field_id}}}`. The agent uses it before adding questions to the document, or to answer questions about it.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+
+## create_docx_template
+
+Writes a form's document template from scratch: a contract, agreement, certificate, or letter. For example: *"Create a service agreement with the client's name and start date"*. Each submission fills in the answers and produces the document as a PDF. It's the same template as the builder's PDF tab.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `content_html` | string | Yes | The document, with each answer as `{{{field_id}}}` |
+| `file_name` | string | No | The template's name, ending in `.docx` |
+| `confirmed` | boolean | No | Set by the agent only on the second call, after you approved replacing a template |
+
+A form has one template. If it already has one, the agent asks you before replacing it, because the old one can't be restored.
+
+<Tip>
+  To use your own Word document, upload it in the builder's PDF tab, then ask the agent to add the questions with [`insert_docx_merge_fields`](#insert_docx_merge_fields). This keeps your document's formatting.
+</Tip>
+
+To change the wording of an existing document, the agent uses [`edit_docx_text`](#edit_docx_text) instead of rewriting it.
+
+## insert_docx_merge_fields
+
+Adds questions into a form's existing document template, next to or in place of text already in it, without rewriting the rest. For example: *"Put the client's name after 'Client:' and replace the '____' line with the date"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `insertions` | array | Yes | One entry per question: `field_id`, `find_text`, `mode` (`after` or `replace`), and `occurrence` |
+
+## edit_docx_text
+
+Changes wording in a form's document template without rewriting the rest. For example: *"Change 'Start date' to 'Effective date'"* or *"Change the notice period from 30 to 60 days"*. Formatting, tables, and the inserted questions stay as they are. The agent asks you to approve each change.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `edits` | array | Yes | One entry per change: `find_text`, `new_text` (empty deletes the text), and `occurrence` |
+| `confirmed` | boolean | No | Set by the agent only on the second call, after you approved |
+
+If any text isn't found, nothing is saved, and the agent tries again with the exact text.
+
+## remove_pdf_template
+
+Removes a form's PDF template, whether a document or an uploaded PDF, like the delete icon in the builder's PDF tab. The agent asks you first, because the template can't be restored.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `confirmed` | boolean | No | Set by the agent only on the second call, after you approved |
+
+<Note>
+  Creating and editing document templates needs a paid SuperForm plan. A template uploaded as a PDF can't be edited with these tools, only removed: place its questions in the builder's PDF tab.
+</Note>
 
 ## Related
 
