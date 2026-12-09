@@ -1,7 +1,7 @@
 ---
 title: "Available tools"
 description: "The tools the SuperForm MCP server gives your AI agent."
-keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "get_form_texts", "translate_form", "create_docx_template", "read_docx_template", "insert_docx_merge_fields", "edit_docx_text", "remove_pdf_template", "pdf", "contract", "document template", "translate", "language", "hebrew", "password", "response limit", "default value", "monday.com", "forms"]
+keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "get_form_texts", "translate_form", "create_docx_template", "read_docx_template", "insert_docx_merge_fields", "edit_docx_text", "remove_pdf_template", "monday_search", "monday_list_users_and_teams", "monday_create_item", "monday tools", "pdf", "contract", "document template", "translate", "language", "hebrew", "password", "response limit", "default value", "monday.com", "forms"]
 ---
 
 Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
@@ -38,6 +38,8 @@ Your agent picks the right tool on its own from what you ask. This page explains
 <Warning>
   Changes are saved right away, and there's no undo from your AI agent. Ask the agent to tell you what it will change first, or review the form in SuperForm afterwards.
 </Warning>
+
+The same connection also gives your agent some of monday.com's own tools, named `monday_*`. See [monday tools](#monday-tools).
 
 ## Find a form's id
 
@@ -232,7 +234,7 @@ Changes a setting that only one question type has. For example: *"Let people pic
 | Connect boards | `single_select`, `view_type`, `included_columns`, `card_image_column`, `conditional` |
 
 <Tip>
-  Settings that need monday.com user, team, or board ids, such as `people_whitelist`, work best when monday.com's own MCP server is connected too. The agent looks the ids up there. Without it, the agent asks you for them.
+  Settings that need monday.com user, team, or board ids, such as `people_whitelist`, use ids the agent looks up with [`monday_list_users_and_teams`](#monday-tools) and [`monday_search`](#monday-tools). If it can't find them, it asks you.
 </Tip>
 
 ## update_subitem_display
@@ -417,6 +419,33 @@ Removes a form's PDF template, whether a document or an uploaded PDF, like the d
 
 <Note>
   Creating and editing document templates needs a paid SuperForm plan. A template uploaded as a PDF can't be edited with these tools, only removed: place its questions in the builder's PDF tab.
+</Note>
+
+## monday tools
+
+SuperForm also passes some of monday.com's own MCP tools through the same connection, so you don't need to connect monday.com's MCP server separately. Their names start with `monday_`. They work as you, with your monday.com permissions, and your account admin's monday.com AI settings apply to them.
+
+| Tool | What it does | Changes data |
+|------|--------------|--------------|
+| `monday_search` | Finds boards, items, and docs by name | No |
+| `monday_get_board_items_page` | Lists, filters, and searches items on any board | No |
+| `monday_list_users_and_teams` | Lists users and teams, with their ids | No |
+| `monday_get_user_context` | Shows who you are, your account, and your recent boards | No |
+| `monday_list_workspaces` | Lists your workspaces | No |
+| `monday_workspace_info` | Lists the boards, docs, and folders in a workspace | No |
+| `monday_get_column_type_info` | Explains how a column type's values are written | No |
+| `monday_all_api_read` | Runs a read-only monday.com API query | No |
+| `monday_get_updates` | Reads updates on items | No |
+| `monday_create_item` | Creates an item or subitem, or duplicates an item | Yes |
+| `monday_create_items` | Creates up to 20 items at once | Yes |
+| `monday_change_item_column_values` | Changes an item's column values | Yes |
+| `monday_update_items` | Changes column values on up to 40 items at once | Yes |
+| `monday_create_group` | Adds a group to a board | Yes |
+| `monday_create_update` | Posts an update on an item | Yes |
+| `monday_create_updates` | Posts up to 40 updates at once | Yes |
+
+<Note>
+  These tools can't delete anything, and they can't add or change board columns. To add a question and its column, the agent uses [`create_field`](#create_field). To delete something, do it in monday.com.
 </Note>
 
 ## Related
