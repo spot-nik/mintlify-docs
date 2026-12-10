@@ -76,6 +76,10 @@ Reads a form you own: its title, linked board, settings, pages, and questions.
 
 The result includes the form's `board_id` and each page's `id`. The agent uses them with the other tools.
 
+Before reading, it updates the form to match its monday board, the same way opening the form builder does. A column you added on the board becomes a hidden question on the last page, and a question whose column you deleted is removed. If the board has new subitems, their subitems form is set up. The agent tells you what changed and can make new questions visible.
+
+Questions are removed only when a board owner asks. For anyone else, a missing column might just be one they aren't allowed to see, so the agent keeps the question and tells you the column was deleted or you don't have access to it. The question is removed the next time a board owner reads the form. Nothing is ever deleted on the monday.com board itself.
+
 <Note>
   A form's password is never returned, only whether one is set.
 </Note>
