@@ -1,0 +1,457 @@
+---
+title: "Available tools"
+description: "The tools the SuperForm MCP server gives your AI agent."
+keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "get_form_texts", "translate_form", "create_docx_template", "read_docx_template", "insert_docx_merge_fields", "edit_docx_text", "remove_pdf_template", "monday_search", "monday_list_users_and_teams", "monday_create_item", "monday tools", "pdf", "contract", "document template", "translate", "language", "hebrew", "password", "response limit", "default value", "monday.com", "forms"]
+---
+
+Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
+
+| Tool | What it does | Changes data |
+|------|--------------|--------------|
+| [`list_forms`](#list_forms) | Lists your forms and finds one by name | No |
+| [`get_form`](#get_form) | Reads a form: its settings, pages, and questions | No |
+| [`get_form_link`](#get_form_link) | Gets the link people open to fill in a form, optionally with answers already filled in | No |
+| [`find_items`](#find_items) | Finds items on a form's board by name | No |
+| [`get_form_stats`](#get_form_stats) | Shows a form's submission numbers | No |
+| [`get_account_stats`](#get_account_stats) | Shows submission numbers across your account, and your busiest forms | No |
+| [`set_form_active`](#set_form_active) | Opens or closes a form for new answers | Yes |
+| [`get_board_info`](#get_board_info) | Reads a monday.com board: its columns and groups | No |
+| [`create_field`](#create_field) | Adds a new question to a form, optionally with a default answer | Yes |
+| [`update_field`](#update_field) | Changes a question: title, description, required, hidden, read-only, conditions, default answer | Yes |
+| [`update_field_type_settings`](#update_field_type_settings) | Changes settings of one question type, such as visible labels, single-select, min and max, or date format | Yes |
+| [`update_subitem_display`](#update_subitem_display) | Changes how subitems are shown | Yes |
+| [`create_widget`](#create_widget) | Adds text, a divider, an image, a video, or an embedded page | Yes |
+| [`update_widget`](#update_widget) | Changes a widget's content or style | Yes |
+| [`update_page`](#update_page) | Renames a page, changes its settings, or reorders its questions | Yes |
+| [`reorganize_pages`](#reorganize_pages) | Adds, merges, splits, or reorders pages, and moves questions between them | Yes |
+| [`update_form`](#update_form) | Renames a form or changes its description | Yes |
+| [`update_form_settings`](#update_form_settings) | Changes form settings: buttons, thank-you message, colors, redirect, insert or update mode, PDF | Yes |
+| [`update_restriction_settings`](#update_restriction_settings) | Changes who can open or submit a form: password, CAPTCHA, dates, response limit, per-item rules | Yes |
+| [`get_form_texts`](#get_form_texts) | Reads every text on a form, ready to translate | No |
+| [`translate_form`](#translate_form) | Translates a whole form and switches its language | Yes |
+| [`read_docx_template`](#read_docx_template) | Reads a form's document template (its Custom PDF) as text | No |
+| [`create_docx_template`](#create_docx_template) | Writes a document template, such as a contract, filled in with each person's answers | Yes |
+| [`insert_docx_merge_fields`](#insert_docx_merge_fields) | Adds questions into an existing document template | Yes |
+| [`edit_docx_text`](#edit_docx_text) | Changes wording in a document template, keeping the rest | Yes |
+| [`remove_pdf_template`](#remove_pdf_template) | Removes a form's PDF template | Yes |
+
+<Warning>
+  Changes are saved right away, and there's no undo from your AI agent. Ask the agent to tell you what it will change first, or review the form in SuperForm afterwards.
+</Warning>
+
+The same connection also gives your agent some of monday.com's own tools, named `monday_*`. See [monday tools](#monday-tools).
+
+## Find a form's id
+
+Most requests need a form id. You usually don't have to find it yourself: name the form, for example *"my Job application form"*, and your agent looks it up with [`list_forms`](#list_forms).
+
+To give the id directly, copy your form's share link in SuperForm. The id is the part after `/form/`:
+
+```
+https://…/form/65f2a9c1e4b0d3a7f8c91b2e
+               └──────── form id ───────┘
+```
+
+## list_forms
+
+Lists the forms in your monday.com account, newest first, with each form's id, title, linked board and its name, type (insert or update), whether it's active, and the date it was created. It returns up to 50 forms. If more exist, the agent narrows the list with `search`.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `search` | string | No | Only forms whose title contains this text. Not case-sensitive. |
+
+If exactly one form matches, the agent uses it. If more than one matches, it asks you which one, describing them by board, type and created date. You can also paste the form's link instead of its name: the agent reads the form id from it. After you pick a form, the agent keeps using it for the rest of the conversation until you name another one.
+
+<Note>
+  Subitems forms aren't listed on their own. The agent reaches them through their main form.
+</Note>
+
+## get_form
+
+Reads a form you own: its title, linked board, settings, pages, and questions.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+
+The result includes the form's `board_id` and each page's `id`. The agent uses them with the other tools.
+
+Before reading, it updates the form to match its monday board, the same way opening the form builder does. A column you added on the board becomes a hidden question on the last page, and a question whose column you deleted is removed. If the board has new subitems, their subitems form is set up. The agent tells you what changed and can make new questions visible.
+
+Questions are removed only when a board owner asks. For anyone else, a missing column might just be one they aren't allowed to see, so the agent keeps the question and tells you the column was deleted or you don't have access to it. The question is removed the next time a board owner reads the form. Nothing is ever deleted on the monday.com board itself.
+
+<Note>
+  A form's password is never returned, only whether one is set.
+</Note>
+
+## get_form_link
+
+Gets the public link people open to fill in a form, so you can share it by email, in a chat, or as a QR code. For example: *"Give me the link to my Event RSVP form"* or *"Make a link for each of these customers with their company already filled in"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `item_id` | number | No | For update forms only: the monday.com item the form opens on. Find it with [`find_items`](#find_items). |
+| `prefill` | object | No | Answers already filled in when the link opens, keyed by question id from `get_form`. For example `{"country_mm9mzw8n": "CA"}`. |
+
+The result also says whether the form is active. If it isn't, the link won't accept answers.
+
+With `item_id`, you get that item's personal link (`…/instance/…`), the same link SuperForm's monday.com automations add to items. An item always gets the same link, and the link doesn't show the form or item id. For example: *"Give me the update link for Acme Corp"*.
+
+Prefilled answers work on visible questions of the main form. People can still change them before submitting. The value format depends on the question type:
+
+| Question type | Value |
+|---------------|-------|
+| Text, long text, numbers, email, link | The plain value |
+| Date | `YYYY-MM-DD` |
+| Hour | `HH:mm` |
+| Checkbox | `true` or `false` |
+| Status | The label's index, for example `1` |
+| Dropdown, tags | Label ids, separated by commas |
+| People | Person ids, separated by commas |
+| Connect boards | Item ids, separated by commas |
+| Country | Country code, for example `CA` |
+
+## find_items
+
+Finds items on a form's monday.com board by name, so the agent can get an item's id without you looking it up. It returns up to 25 items, each with its id, name, and group. If more than one item matches, the agent asks you which one you mean.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id. The agent searches the form's board. |
+| `search` | string | Yes | Text the item's name contains. Not case-sensitive. |
+
+## get_form_stats
+
+Shows a form's submission numbers: the total, how many arrived recently, how many came through items' personal links, and when the last one arrived. For example: *"How many submissions did my Event RSVP form get this month?"*
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `days` | number | No | How far back "recently" goes, in days, from 1 to 365. Default `30`. |
+
+## get_account_stats
+
+Shows submission numbers across your whole monday.com account for a period, and the 20 forms with the most submissions. For example: *"Which of my forms got the most answers in the last week?"* Forms with no submissions in the period aren't listed.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `days` | number | No | The period, in days, from 1 to 365. Default `30`. |
+
+## set_form_active
+
+Opens or closes a form for new answers. People who open a closed form see *Form is not active*. Nothing else changes: the questions, settings, and link stay the same, so you can reopen the form at any time. For example: *"Close the registration form"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `active` | boolean | Yes | `true` to open the form, `false` to close it |
+
+## get_board_info
+
+Reads a monday.com board: its name, its groups, and every column with its type and settings, such as status and dropdown labels.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `board_id` | number | Yes | The monday.com board id. For a form's board, use the `board_id` from `get_form`. |
+
+## create_field
+
+Adds a new question to a form. It creates a **new column** on the form's monday.com board and adds the question at the end of the chosen page. For example: *"Add a Country question with Canada as the default"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `title` | string | Yes | The question label people see |
+| `column_type` | string | Yes | The monday.com column type to create. See [Column types](#column-types). |
+| `page_id` | number | For multi-page forms | The page to add the question to, from `get_form`. Not needed when the form has one page. |
+| `description` | string | No | Help text shown under the question |
+| `scope` | string | No | `main` (default) for the form, or `subitems` for the subitems form |
+| `labels` | string[] | No | Options for `status` or `dropdown`, for example `["Accepted", "Pending"]` |
+| `status_labels_config` | object[] | No | For `status` only: labels with colors, for example `[{"label": "Done", "color": "done_green", "is_done": true}]`. Replaces `labels`. |
+| `signature` | boolean | No | For `file` only: show a signature pad instead of a file upload |
+| `linked_board_id` | string | For `board_relation` | The monday.com board to connect to. The board must already exist. |
+| `prefill_value` | object | No | A default answer, already filled in when the form opens. People can still change it. See [Default answers](#default-answers). |
+
+### Column types
+
+`text`, `long_text`, `numbers`, `date`, `status`, `dropdown`, `tags`, `checkbox`, `people`, `email`, `phone`, `link`, `location`, `country`, `rating`, `timeline`, `hour`, `world_clock`, `file`, `board_relation`
+
+### Default answers
+
+`prefill_value` is always `{"value": …, "text": "…"}`, where `text` is what people see. The `value` depends on the column type:
+
+| Column type | `value` | Example |
+|-------------|---------|---------|
+| `text`, `long_text`, `email` | The text | `{"value": "Acme", "text": "Acme"}` |
+| `numbers`, `rating` | A number | `{"value": 5, "text": "5"}` |
+| `checkbox` | `true` or `false` | `{"value": true, "text": "Yes"}` |
+| `status` | The label text | `{"value": "Pending", "text": "Pending"}` |
+| `country` | Country code | `{"value": "CA", "text": "Canada"}` |
+| `date`, `hour` | A date and time in ISO 8601 | `{"value": "2026-12-24T00:00:00.000Z", "text": "12/24/2026"}` |
+
+A default answer is a fixed value: a date can't default to "today". Defaults aren't possible on `dropdown` columns, because their label ids only exist after the column is created, or on `file` columns.
+
+To add or change the default of an existing question, use [`update_field`](#update_field).
+
+New questions start optional. The agent makes one required with [`update_field`](#update_field), and moves it to another position with [`update_page`](#update_page).
+
+<Warning>
+  `create_field` always adds a new column to your monday.com board. The MCP server can't delete columns or questions. To remove one, delete the column on the board in monday.com.
+</Warning>
+
+## update_field
+
+Changes one property of a question. For example: *"Make the Email question required"* or *"Show the Reason question only when Status is Rejected"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `field_id` | string | Yes | The question's id, from `get_form` |
+| `key` | string | Yes | What to change: `title`, `description`, `required`, `hidden`, `allow_update` (read-only when `false`), `conditional_question_condition`, `prefill_value` (default answer), `source_board` / `source_column` / `source_filter` (options from another board), `signature` and `show_board_files` (file questions) |
+| `value` | any | Yes | The new value. `null` removes a condition, default, or filter. |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+Conditions use status, checkbox, or dropdown questions of the same form. A label that doesn't exist on the board is rejected, and the error lists the valid ones.
+
+## update_field_type_settings
+
+Changes a setting that only one question type has. For example: *"Let people pick only one option in the Size dropdown"* or *"Fill the Date question with today's date"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `field_id` | string | Yes | The question's id, from `get_form` |
+| `key` | string | Yes | The setting. It must belong to the question's type (see below). |
+| `value` | any | Yes | The new value |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+| Question type | Settings |
+|---------------|----------|
+| Status | `label_whitelist`, `list_view`, `allow_add_label` |
+| Dropdown | `single_select`, `list_view`, `label_whitelist`, `sort_order`, `allow_add_label` |
+| Checkbox | `enable_label`, `label` |
+| Numbers | `min_value`, `max_value`, `min_value_column`, `max_value_column` |
+| People | `single_select`, `show_guests`, `show_teams`, `people_whitelist`, `extract_people_from_team` |
+| Date | `allow_time`, `now_as_default`, `date_format` |
+| Hour | `is_am_pm`, `now_as_default` |
+| Connect boards | `single_select`, `view_type`, `included_columns`, `card_image_column`, `conditional` |
+
+<Tip>
+  Settings that need monday.com user, team, or board ids, such as `people_whitelist`, use ids the agent looks up with [`monday_list_users_and_teams`](#monday-tools) and [`monday_search`](#monday-tools). If it can't find them, it asks you.
+</Tip>
+
+## update_subitem_display
+
+Changes how the subitems question is shown: as a table or a list (`showSubitemsAsTable`), the add button's label (`subitemButtonText`), and which subitem question names each row (`subitemDisplayName`). Parameters: `form_id`, `key`, `value`.
+
+To change the subitems' own questions, the agent uses the other tools with `scope` set to `subitems`.
+
+## create_widget
+
+Adds a display-only element. Widgets have no monday.com column and collect no answers. For example: *"Add a divider called Contact details on page 2"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `widget_type` | string | Yes | `text_block`, `text_editor`, `divider`, `image`, `video`, or `iframe` |
+| `title` | string | Yes | The widget's label. For a divider, the text on the line. |
+| `page_id` | number | For multi-page forms | The page to add it to, from `get_form` |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+## update_widget
+
+Changes one property of a widget: `title`, `hidden`, `content` (text widgets), divider style (`divider_color`, `divider_text_orientation`, `divider_kind`, `divider_block_background`), `video_url` and `video_aspect_ratio`, `iframe_url` and `iframe_size`, or `image_url` and `image_orientation`. Parameters: `form_id`, `field_id`, `key`, `value`, `scope`.
+
+YouTube and Vimeo share links are converted to embed links automatically.
+
+## update_page
+
+Changes one page. For example: *"Rename page 2 to Payment"* or *"Move the Phone question under Email"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `page_id` | number | Yes | The page's id, from `get_form` |
+| `key` | string | Yes | `name`, `description`, `fields_order` (the order of questions on the page), or `settings` (`showPageHeader`, `showFormHeader`, `hidden`, `conditionalQuestion`) |
+| `value` | any | Yes | The new value |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+Every question on the page must stay on it. To move questions to another page, the agent uses [`reorganize_pages`](#reorganize_pages).
+
+## reorganize_pages
+
+Replaces the form's list of pages at once, to add, merge, split, delete, or reorder pages, or move questions between them. For example: *"Split this form into Personal details and Payment pages"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `pages` | object[] | Yes | The full, final list of pages, each with `id`, `name`, `description`, `fields_order`, and `settings` |
+| `scope` | string | No | `main` (default) or `subitems` |
+
+Every question must stay on a page, and at least one page must stay visible. To take questions out of view, the agent moves them to a hidden page.
+
+## update_form
+
+Renames a form (`title`) or changes its description (`description`). Parameters: `form_id`, `key`, `value`.
+
+## update_form_settings
+
+Changes one form setting. For example: *"Change the submit button to Send"* or *"Redirect people to our website after they submit"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `key` | string | Yes | The setting (see below) |
+| `value` | any | Yes | The new value. `""` or `null` removes optional settings. |
+
+| Area | Settings |
+|------|----------|
+| Submit and thank-you | `submitText`, `submitAgainText`, `successMessage`, `successDescription`, `redirectUrlOnSubmit`, `clearOnSubmit`, `hideSubmitAgainButton`, `hideAnimation` |
+| Look | `color`, `buttonColor`, `showLogo`, `rtl`, `overwriteDisplayName` |
+| Form mode | `type` (`insert` or `update`), and for update forms `selectByColumn` and `formFilters` |
+| PDF | `allowPdfDownload`, `pdfColumn`, `pdfDownloadFileNameType`, `pdfDownloadFileName`, `pdfDownloadFileNameColumnId`, `pdfSuperform` (default PDF style), `fileType` |
+
+Access restrictions, such as a password or a response limit, are changed with [`update_restriction_settings`](#update_restriction_settings).
+
+## update_restriction_settings
+
+Changes one access restriction from the builder's Restrictions tab. For example: *"Close the form after 100 answers"* or *"Only accept answers until the end of March"*. These decide who can use your form, so every change needs your approval. If your AI client can show SuperForm's approval dialog, you approve there. Otherwise nothing is saved on the first call: the agent shows you the change and saves it only after you say yes.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `key` | string | Yes | The restriction (see below) |
+| `value` | any | Yes | The new value. `null` removes the restriction. |
+| `confirmed` | boolean | No | Set by the agent only on the second call, after you said yes |
+
+| Restriction | Value | Forms |
+|-------------|-------|-------|
+| `password` | The password people must enter. `""` or `null` removes it. Only the form's owner can change it. | All |
+| `allowCaptcha` | `true` to require a CAPTCHA | All |
+| `allowEditByBoardOwnersOnly` | `true` so only the board's owners can edit | All |
+| `dateRestriction` | `{"startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD"}`. Either date can be `null`. | All |
+| `responseLimit` | Maximum number of answers, 1 or more | All |
+| `saveAsDraft` | `true` lets people save a draft | Insert |
+| `statusRestriction` | `{"isEnabled": true, "columnId": "<status column>", "value": ["<label>"]}`. With `true` the form opens only for items with these labels; with `false` it's blocked for them. | Update |
+| `passwordColumnId` | A text or item ID column holding each item's own password | Update |
+| `responseLimitColumnId` | A numbers column holding each item's own answer limit | Update |
+| `dateRestrictionPerItem` | `{"startDateColumnId": "<date column>", "endDateColumnId": "<date column>"}` | Update |
+
+Columns and labels are checked against your board. A wrong column type or a label that doesn't exist is rejected, and the error lists the valid ones. `get_form` shows whether a password is set, but never the password itself.
+
+## get_form_texts
+
+Reads every text on a form that can be translated: the title and description, page names, question and widget texts, button labels, and the thank-you message, plus the same texts on its subitems form. The agent uses it before [`translate_form`](#translate_form).
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+
+## translate_form
+
+Translates a whole form and switches its language. For example: *"Translate this form to Hebrew"* or *"Switch the form to German, the questions are already in German"*.
+
+Your agent translates the texts itself and SuperForm saves them. The form's language also changes the built-in texts people see (Next and Back buttons, placeholders, error messages, date pickers), and Hebrew turns on the right-to-left layout.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `language` | string | Yes | `en`, `he`, `nl`, `de`, `pt`, `ja`, `it`, `fr`, or `es` |
+| `translations` | object | No | The translated texts. Left out when you only want the language switched. |
+
+<Warning>
+  The current texts are replaced and can't be undone from your agent. Status and dropdown labels come from your monday.com board, so they aren't translated.
+</Warning>
+
+## read_docx_template
+
+Reads a form's document template as text, with each question shown as `{{{field_id}}}`. The agent uses it before adding questions to the document, or to answer questions about it.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+
+## create_docx_template
+
+Writes a form's document template from scratch: a contract, agreement, certificate, or letter. For example: *"Create a service agreement with the client's name and start date"*. Each submission fills in the answers and produces the document as a PDF. It's the same template as the builder's PDF tab.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `content_html` | string | Yes | The document, with each answer as `{{{field_id}}}` |
+| `file_name` | string | No | The template's name, ending in `.docx` |
+| `confirmed` | boolean | No | Set by the agent only on the second call, after you approved replacing a template |
+
+A form has one template. If it already has one, the agent asks you before replacing it, because the old one can't be restored.
+
+<Tip>
+  To use your own Word document, upload it in the builder's PDF tab, then ask the agent to add the questions with [`insert_docx_merge_fields`](#insert_docx_merge_fields). This keeps your document's formatting.
+</Tip>
+
+To change the wording of an existing document, the agent uses [`edit_docx_text`](#edit_docx_text) instead of rewriting it.
+
+## insert_docx_merge_fields
+
+Adds questions into a form's existing document template, next to or in place of text already in it, without rewriting the rest. For example: *"Put the client's name after 'Client:' and replace the '____' line with the date"*.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `insertions` | array | Yes | One entry per question: `field_id`, `find_text`, `mode` (`after` or `replace`), and `occurrence` |
+
+## edit_docx_text
+
+Changes wording in a form's document template without rewriting the rest. For example: *"Change 'Start date' to 'Effective date'"* or *"Change the notice period from 30 to 60 days"*. Formatting, tables, and the inserted questions stay as they are. The agent asks you to approve each change.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `edits` | array | Yes | One entry per change: `find_text`, `new_text` (empty deletes the text), and `occurrence` |
+| `confirmed` | boolean | No | Set by the agent only on the second call, after you approved |
+
+If any text isn't found, nothing is saved, and the agent tries again with the exact text.
+
+## remove_pdf_template
+
+Removes a form's PDF template, whether a document or an uploaded PDF, like the delete icon in the builder's PDF tab. The agent asks you first, because the template can't be restored.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `form_id` | string | Yes | The form's id |
+| `confirmed` | boolean | No | Set by the agent only on the second call, after you approved |
+
+<Note>
+  Creating and editing document templates needs a paid SuperForm plan. A template uploaded as a PDF can't be edited with these tools, only removed: place its questions in the builder's PDF tab.
+</Note>
+
+## monday tools
+
+SuperForm also passes some of monday.com's own MCP tools through the same connection, so you don't need to connect monday.com's MCP server separately. Their names start with `monday_`. They work as you, with your monday.com permissions, and your account admin's monday.com AI settings apply to them.
+
+| Tool | What it does | Changes data |
+|------|--------------|--------------|
+| `monday_search` | Finds boards, items, and docs by name | No |
+| `monday_get_board_items_page` | Lists, filters, and searches items on any board | No |
+| `monday_list_users_and_teams` | Lists users and teams, with their ids | No |
+| `monday_get_user_context` | Shows who you are, your account, and your recent boards | No |
+| `monday_list_workspaces` | Lists your workspaces | No |
+| `monday_workspace_info` | Lists the boards, docs, and folders in a workspace | No |
+| `monday_get_column_type_info` | Explains how a column type's values are written | No |
+| `monday_all_api_read` | Runs a read-only monday.com API query | No |
+| `monday_get_updates` | Reads updates on items | No |
+| `monday_create_item` | Creates an item or subitem, or duplicates an item | Yes |
+| `monday_create_items` | Creates up to 20 items at once | Yes |
+| `monday_change_item_column_values` | Changes an item's column values | Yes |
+| `monday_update_items` | Changes column values on up to 40 items at once | Yes |
+| `monday_create_group` | Adds a group to a board | Yes |
+| `monday_create_update` | Posts an update on an item | Yes |
+| `monday_create_updates` | Posts up to 40 updates at once | Yes |
+
+<Note>
+  These tools can't delete anything, and they can't add or change board columns. To add a question and its column, the agent uses [`create_field`](#create_field). To delete something, do it in monday.com.
+</Note>
+
+## Related
+
+- [Set up the MCP server](/superform/mcp)

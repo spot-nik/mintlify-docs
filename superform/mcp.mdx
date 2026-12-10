@@ -1,0 +1,144 @@
+---
+title: "MCP Server"
+sidebarTitle: "Quickstart"
+description: "Let Claude, Cursor, or any AI agent read and build your SuperForm forms."
+keywords: ["superform", "mcp", "ai agent", "claude", "cursor", "windsurf", "vs code", "model context protocol", "monday.com", "forms", "oauth"]
+---
+
+Connect **any AI agent** to SuperForm. Your agent can then read your forms and add new questions for you, for example: *"Add a Country question to my Job application form, with Canada as the default."*
+
+SuperForm hosts the MCP server for you. You add its URL to your AI client and sign in with your monday.com account. There's no token to generate and no config file to edit by hand.
+
+## Prerequisites
+
+- SuperForm installed on your monday.com account
+- An AI client that supports remote MCP servers, such as Claude, Cursor, VS Code or Windsurf
+
+## Your MCP URL
+
+Use the URL for the region your monday.com account is hosted in:
+
+{/* TODO: fill in each region's SuperForm backend URL before publishing. */}
+
+| Region | MCP URL |
+|--------|---------|
+| Europe | `https://EU_SUPERFORM_BACKEND/mcp` |
+| United States | `https://US_SUPERFORM_BACKEND/mcp` |
+| Israel | `https://IL_SUPERFORM_BACKEND/mcp` |
+
+<Note>
+  If you connect with another region's URL, you can sign in, but you won't see your forms. Switch to the URL for your region.
+</Note>
+
+## Setup
+
+In each example below, replace `YOUR_MCP_URL` with your MCP URL. The first time the agent uses SuperForm, your client opens a sign-in window. See [Sign in](#sign-in).
+
+<Tabs>
+  <Tab title="Claude">
+    For Claude on the web, Claude Desktop and the Claude mobile apps:
+
+    1. Open **Settings** → **Connectors** → **Add custom connector**.
+    2. Enter **SuperForm** as the name and your MCP URL as the URL, then click **Add**.
+    3. Click **Connect** next to SuperForm and [sign in](#sign-in).
+
+    On Team and Enterprise plans, an owner may need to add the connector for the organization first.
+  </Tab>
+  <Tab title="Claude Code">
+    Run this in your terminal:
+
+    ```bash
+    claude mcp add --transport http SuperForm YOUR_MCP_URL
+    ```
+
+    Then start Claude Code, run `/mcp`, select **SuperForm** and choose **Authenticate**.
+  </Tab>
+  <Tab title="Cursor">
+    Add this to `.cursor/mcp.json` in your project, or to your global Cursor MCP config:
+
+    ```json
+    {
+      "mcpServers": {
+        "SuperForm": {
+          "url": "YOUR_MCP_URL"
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    Add this to `.vscode/mcp.json` in your project:
+
+    ```json
+    {
+      "servers": {
+        "SuperForm": {
+          "type": "http",
+          "url": "YOUR_MCP_URL"
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Windsurf">
+    Add this to `~/.codeium/windsurf/mcp_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "SuperForm": {
+          "serverUrl": "YOUR_MCP_URL"
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+For any other client, add a **remote (Streamable HTTP) MCP server** with your MCP URL. The client finds the sign-in on its own.
+
+## Sign in
+
+Your client opens a browser window with two screens:
+
+<Steps>
+  <Step title="Allow your AI client">
+    SuperForm asks whether to connect your client, for example **Claude Code**, and lists what it will be able to do. Check the client's name, then click **Allow and continue**.
+  </Step>
+  <Step title="Authorize with monday.com">
+    monday.com asks you to authorize SuperForm. Sign in if needed, then click **Authorize**.
+  </Step>
+</Steps>
+
+You'll see **Authentication successful**. Close the window and go back to your client.
+
+Your agent works as you: it sees the forms in your monday.com account and can only change boards you can change in monday.com. Your monday.com credentials stay with SuperForm and are never shared with the AI client. The same sign-in also gives your agent some of monday.com's own tools, such as searching boards and creating items. See [monday tools](/superform/mcp-tools#monday-tools).
+
+## Try it
+
+Once your client shows the SuperForm tools, ask your agent something like:
+
+- *"List my SuperForm forms."*
+- *"Show me the questions on my Job application form."*
+- *"Which columns does that form's board have?"*
+- *"Add a Phone question to the second page."*
+
+See [Available tools](/superform/mcp-tools) for everything the agent can do.
+
+## Disconnect
+
+Remove the SuperForm server or connector from your AI client. To connect again later, add it again and sign in.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| `redirect_uri is not registered for this app` on the monday.com screen | You're using an MCP URL that isn't set up for sign-in. Check the URL against the table above. |
+| `Authorization session mismatch` | The sign-in window was opened from an old or shared link. Start the connection again from your AI client. |
+| `Invalid or expired authorization transaction` | The sign-in took too long. Start the connection again from your AI client. |
+| Signed in, but no forms are listed | Your account is hosted in another region. Switch to the MCP URL for your region. |
+| `Form … not found` | Check the form name or id. You can only reach forms in your own monday.com account. |
+
+## Related
+
+- [Available tools](/superform/mcp-tools)
