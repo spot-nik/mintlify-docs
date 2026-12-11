@@ -1,0 +1,101 @@
+---
+title: "API quickstart"
+description: "Make your first request to the SuperForm API."
+keywords: ["superform", "api", "quickstart", "rest api", "monday.com", "forms", "authentication", "integration"]
+---
+
+The SuperForm API lets you read your forms from your own code: list them, get a form's questions, create a link to fill one in, and count submissions.
+
+## Prerequisites
+
+- SuperForm installed on your monday.com account
+- An API token: see [Generate an API token](/superform/api/generate-token)
+- Your region's base URL: see [Base URL](/superform/api/base-url)
+
+## List your forms
+
+<CodeGroup>
+
+```bash curl
+curl https://EU_SUPERFORM_BACKEND/api/public/v1/forms \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://EU_SUPERFORM_BACKEND/api/public/v1/forms",
+  {
+    headers: { Authorization: "Bearer YOUR_API_TOKEN" }
+  }
+);
+const data = await response.json();
+console.log(data);
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://EU_SUPERFORM_BACKEND/api/public/v1/forms",
+    headers={"Authorization": "Bearer YOUR_API_TOKEN"}
+)
+print(response.json())
+```
+
+</CodeGroup>
+
+The response lists your newest forms first:
+
+```json
+{
+  "forms": [
+    {
+      "id": "6650f1c2a4b5c6d7e8f90123",
+      "title": "Job application",
+      "board_id": 1234567890,
+      "board_name": "Candidates",
+      "type": "insert",
+      "active": true,
+      "created": "2026-11-02"
+    }
+  ],
+  "limit": 50,
+  "offset": 0,
+  "has_more": false
+}
+```
+
+Use a form's `id` with the other endpoints, for example `GET /forms/{form_id}` to read its pages and questions.
+
+## Pagination
+
+`GET /forms` returns up to 50 forms by default (`limit`, at most 100). When `has_more` is `true`, call again with `offset` set to `offset + limit` to get the next page.
+
+## Errors
+
+Errors return a JSON body with a stable `error_code` to branch on and a `message` for people:
+
+```json
+{
+  "detail": {
+    "error_code": "INVALID_TOKEN",
+    "message": "The API token is invalid or was revoked."
+  }
+}
+```
+
+| Status | `error_code` | What to do |
+|--------|--------------|------------|
+| 401 | `MISSING_TOKEN` | Send the `Authorization: Bearer <token>` header. |
+| 401 | `INVALID_TOKEN` | The token is wrong or was revoked. [Generate a new one](/superform/api/generate-token). |
+| 401 | `WRONG_REGION` | The token belongs to another region. Use the URL named in the message. |
+| 403 | `MONDAY_NOT_CONNECTED` | The token's owner needs to open SuperForm in monday.com once, then try again. |
+| 404 | `NOT_FOUND` | No form with this id in your account. |
+| 400 | `INVALID_REQUEST` | The request can't be done, for example an item that isn't on the form's board. |
+
+A parameter with a wrong type or out of range returns `422` with the details of each invalid field.
+
+## Next steps
+
+- Browse every endpoint in the **API Reference** in the sidebar, and try them with your token.
+- [Generate a token](/superform/api/generate-token) if you haven't already.
