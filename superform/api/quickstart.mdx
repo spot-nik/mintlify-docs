@@ -4,7 +4,7 @@ description: "Make your first request to the SuperForm API."
 keywords: ["superform", "api", "quickstart", "rest api", "monday.com", "forms", "authentication", "integration"]
 ---
 
-The SuperForm API lets you work with your forms from your own code: list them, get a form's questions, create links to fill one in (optionally with answers already filled in), list and count submissions, and open or close a form.
+The SuperForm API lets you work with your forms from your own code: list them, get a form's questions, create links to fill one in (optionally with answers already filled in), list submissions with their answers, count them, and open or close a form.
 
 ## Prerequisites
 
@@ -92,6 +92,7 @@ Errors return a JSON body with a stable `error_code` to branch on and a `message
 | 401 | `TOKEN_OWNER_INACTIVE` | The person who created the token is no longer an active member of the monday.com account. An active member needs to [generate a new token](/superform/api/generate-token). |
 | 403 | `MONDAY_NOT_CONNECTED` | The token's owner needs to open SuperForm in monday.com once, then try again. |
 | 503 | `OWNER_CHECK_FAILED` | monday.com couldn't confirm the token's owner right now. Try again in a moment. |
+| 503 | `MONDAY_UNAVAILABLE` | With `include=answers`, monday.com didn't answer in time. Try again. |
 | 404 | `NOT_FOUND` | No form with this id in your account. |
 | 400 | `INVALID_REQUEST` | The request can't be done, for example an item that isn't on the form's board. |
 
