@@ -8,7 +8,7 @@ Your agent picks the right tool on its own from what you ask. This page explains
 
 | Tool | What it does | Changes data |
 |------|--------------|--------------|
-| [`list_forms`](#list_forms) | Lists your forms and finds one by name | No |
+| [`list_forms`](#list_forms) | Lists your forms and finds one by name or by board | No |
 | [`get_form`](#get_form) | Reads a form: its settings, pages, and questions | No |
 | [`get_form_link`](#get_form_link) | Gets the link people open to fill in a form, optionally with answers already filled in | No |
 | [`find_items`](#find_items) | Finds items on a form's board by name | No |
@@ -54,11 +54,14 @@ https://…/form/65f2a9c1e4b0d3a7f8c91b2e
 
 ## list_forms
 
-Lists the forms in your monday.com account, newest first, with each form's id, title, linked board and its name, type (insert or update), whether it's active, and the date it was created. It returns up to 50 forms. If more exist, the agent narrows the list with `search`.
+Lists the forms in your monday.com account, newest first, with each form's id, title, linked board and its name, type (insert or update), whether it's active, and the date it was created. It returns up to 50 forms. If more exist, the agent narrows the list with `search` or `board_id`.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `search` | string | No | Only forms whose title contains this text. Not case-sensitive. |
+| `board_id` | number | No | Only forms linked to this monday.com board |
+
+`search` matches form titles only. To find a form by its board, name the board, for example *"the form on my Candidates board"*: the agent looks the board up with [`monday_search`](#monday-tools) and lists that board's forms. You can also paste the board's link: the agent reads the board id from it.
 
 If exactly one form matches, the agent uses it. If more than one matches, it asks you which one, describing them by board, type and created date. You can also paste the form's link instead of its name: the agent reads the form id from it. After you pick a form, the agent keeps using it for the rest of the conversation until you name another one.
 
