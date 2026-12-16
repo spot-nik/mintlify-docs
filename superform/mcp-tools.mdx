@@ -1,7 +1,7 @@
 ---
 title: "Available tools"
 description: "The tools the SuperForm MCP server gives your AI agent."
-keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "get_form_texts", "translate_form", "create_docx_template", "read_docx_template", "insert_docx_merge_fields", "edit_docx_text", "remove_pdf_template", "monday_search", "monday_list_users_and_teams", "monday_create_item", "monday tools", "pdf", "contract", "document template", "translate", "language", "hebrew", "password", "response limit", "default value", "monday.com", "forms"]
+keywords: ["superform", "mcp", "tools", "list_forms", "get_form", "get_form_link", "share link", "find_items", "get_form_stats", "get_account_stats", "set_form_active", "submissions", "get_board_info", "create_field", "update_field", "update_field_type_settings", "update_subitem_display", "create_widget", "update_widget", "update_page", "reorganize_pages", "update_form", "update_form_settings", "update_restriction_settings", "get_form_texts", "translate_form", "create_docx_template", "read_docx_template", "insert_docx_merge_fields", "edit_docx_text", "remove_pdf_template", "plan usage", "billing month", "pdf", "contract", "document template", "translate", "language", "hebrew", "password", "response limit", "default value", "monday.com", "forms"]
 ---
 
 Your agent picks the right tool on its own from what you ask. This page explains what each tool does, so you know what to ask for.
@@ -12,8 +12,8 @@ Your agent picks the right tool on its own from what you ask. This page explains
 | [`get_form`](#get_form) | Reads a form: its settings, pages, and questions | No |
 | [`get_form_link`](#get_form_link) | Gets the link people open to fill in a form, optionally with answers already filled in | No |
 | [`find_items`](#find_items) | Finds items on a form's board by name | No |
-| [`get_form_stats`](#get_form_stats) | Shows a form's submission numbers | No |
-| [`get_account_stats`](#get_account_stats) | Shows submission numbers across your account, and your busiest forms | No |
+| [`get_form_stats`](#get_form_stats) | Shows a form's submissions this billing month | No |
+| [`get_account_stats`](#get_account_stats) | Shows your account's submissions this billing month, against your plan | No |
 | [`set_form_active`](#set_form_active) | Opens or closes a form for new answers | Yes |
 | [`get_board_info`](#get_board_info) | Reads a monday.com board: its columns and groups | No |
 | [`create_field`](#create_field) | Adds a new question to a form, optionally with a default answer | Yes |
@@ -39,7 +39,7 @@ Your agent picks the right tool on its own from what you ask. This page explains
   Changes are saved right away, and there's no undo from your AI agent. Ask the agent to tell you what it will change first, or review the form in SuperForm afterwards.
 </Warning>
 
-The same connection also gives your agent some of monday.com's own tools, named `monday_*`. See [monday tools](#monday-tools).
+SuperForm's tools work with your forms only. For other monday.com data, such as items, updates, users, and other boards, connect monday.com's own MCP server to your agent too.
 
 ## Find a form's id
 
@@ -61,7 +61,7 @@ Lists the forms in your monday.com account, newest first, with each form's id, t
 | `search` | string | No | Only forms whose title contains this text. Not case-sensitive. |
 | `board_id` | number | No | Only forms linked to this monday.com board |
 
-`search` matches form titles only. To find a form by its board, name the board, for example *"the form on my Candidates board"*: the agent looks the board up with [`monday_search`](#monday-tools) and lists that board's forms. You can also paste the board's link: the agent reads the board id from it.
+`search` matches form titles only. To find a form by its board, name the board, for example *"the form on my Candidates board"*: the agent matches the board name against your forms' boards. If that isn't enough, paste the board's link: the agent reads the board id from it.
 
 If exactly one form matches, the agent uses it. If more than one matches, it asks you which one, describing them by board, type and created date. You can also paste the form's link instead of its name: the agent reads the form id from it. After you pick a form, the agent keeps using it for the rest of the conversation until you name another one.
 
@@ -126,20 +126,15 @@ Finds items on a form's monday.com board by name, so the agent can get an item's
 
 ## get_form_stats
 
-Shows a form's submission numbers: the total, how many arrived recently, how many came through items' personal links, and when the last one arrived. For example: *"How many submissions did my Event RSVP form get this month?"*
+Shows a form's numbers as the SuperForm **Management** tab does: how many submissions it got this billing month (since your plan last renewed), and when the last one arrived. For example: *"How many submissions did my Event RSVP form get this month?"* Only the current billing month is available.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `form_id` | string | Yes | The form's id |
-| `days` | number | No | How far back "recently" goes, in days, from 1 to 365. Default `30`. |
 
 ## get_account_stats
 
-Shows submission numbers across your whole monday.com account for a period, and the 20 forms with the most submissions. For example: *"Which of my forms got the most answers in the last week?"* Forms with no submissions in the period aren't listed.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `days` | number | No | The period, in days, from 1 to 365. Default `30`. |
+Shows your whole monday.com account's numbers as the SuperForm **Management** tab does: how many submissions all your forms got this billing month, how many your plan includes per month, and when your plan renews. For example: *"How much of my plan's submissions have we used this month?"* Only the current billing month is available. It takes no parameters.
 
 ## set_form_active
 
@@ -241,7 +236,7 @@ Changes a setting that only one question type has. For example: *"Let people pic
 | Connect boards | `single_select`, `view_type`, `included_columns`, `card_image_column`, `conditional` |
 
 <Tip>
-  Settings that need monday.com user, team, or board ids, such as `people_whitelist`, use ids the agent looks up with [`monday_list_users_and_teams`](#monday-tools) and [`monday_search`](#monday-tools). If it can't find them, it asks you.
+  Settings that need monday.com user, team, or board ids, such as `people_whitelist`, need ids SuperForm doesn't look up. If monday.com's own MCP server is connected, the agent finds them there. Otherwise it asks you, for example for a board link.
 </Tip>
 
 ## update_subitem_display
@@ -426,33 +421,6 @@ Removes a form's PDF template, whether a document or an uploaded PDF, like the d
 
 <Note>
   Creating and editing document templates needs a paid SuperForm plan. A template uploaded as a PDF can't be edited with these tools, only removed: place its questions in the builder's PDF tab.
-</Note>
-
-## monday tools
-
-SuperForm also passes some of monday.com's own MCP tools through the same connection, so you don't need to connect monday.com's MCP server separately. Their names start with `monday_`. They work as you, with your monday.com permissions, and your account admin's monday.com AI settings apply to them.
-
-| Tool | What it does | Changes data |
-|------|--------------|--------------|
-| `monday_search` | Finds boards, items, and docs by name | No |
-| `monday_get_board_items_page` | Lists, filters, and searches items on any board | No |
-| `monday_list_users_and_teams` | Lists users and teams, with their ids | No |
-| `monday_get_user_context` | Shows who you are, your account, and your recent boards | No |
-| `monday_list_workspaces` | Lists your workspaces | No |
-| `monday_workspace_info` | Lists the boards, docs, and folders in a workspace | No |
-| `monday_get_column_type_info` | Explains how a column type's values are written | No |
-| `monday_all_api_read` | Runs a read-only monday.com API query | No |
-| `monday_get_updates` | Reads updates on items | No |
-| `monday_create_item` | Creates an item or subitem, or duplicates an item | Yes |
-| `monday_create_items` | Creates up to 20 items at once | Yes |
-| `monday_change_item_column_values` | Changes an item's column values | Yes |
-| `monday_update_items` | Changes column values on up to 40 items at once | Yes |
-| `monday_create_group` | Adds a group to a board | Yes |
-| `monday_create_update` | Posts an update on an item | Yes |
-| `monday_create_updates` | Posts up to 40 updates at once | Yes |
-
-<Note>
-  These tools can't delete anything, and they can't add or change board columns. To add a question and its column, the agent uses [`create_field`](#create_field). To delete something, do it in monday.com.
 </Note>
 
 ## Related
