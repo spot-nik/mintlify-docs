@@ -90,6 +90,7 @@ Errors return a JSON body with a stable `error_code` to branch on and a `message
 | 401 | `INVALID_TOKEN` | The token is wrong or was revoked. [Generate a new one](/superform/api/generate-token). |
 | 401 | `WRONG_REGION` | The token belongs to another region. Use the URL named in the message. |
 | 401 | `TOKEN_OWNER_INACTIVE` | The person who created the token is no longer an active member of the monday.com account. An active member needs to [generate a new token](/superform/api/generate-token). |
+| 403 | `READ_ONLY_TOKEN` | The token is read-only and the request changes something. [Generate a read and write token](/superform/api/generate-token#what-each-token-can-do). |
 | 403 | `MONDAY_NOT_CONNECTED` | The token's owner needs to open SuperForm in monday.com once, then try again. |
 | 503 | `OWNER_CHECK_FAILED` | monday.com couldn't confirm the token's owner right now. Try again in a moment. |
 | 503 | `PLAN_UNAVAILABLE` | Your plan couldn't be read right now, so stats and submissions can't tell your billing month. Try again in a minute. |
