@@ -1,0 +1,47 @@
+---
+title: "Generate an API token"
+description: "Create an API token to authenticate requests to the SuperForm API."
+keywords: ["superform", "api token", "authentication", "api key", "bearer token", "monday.com", "access token"]
+---
+
+An API token lets your code, scripts, and tools like Zapier or Make call the SuperForm API. Each token acts as the person who created it: it reads the forms of their monday.com account.
+
+## Steps
+
+<Steps>
+  <Step title="Open SuperForm">
+    In monday.com, open the SuperForm app.
+  </Step>
+  <Step title="Go to the Management tab">
+    Select the **Management** tab. Your tokens are listed under **API tokens**, together with the API base URL for your region.
+  </Step>
+  <Step title="Generate a token">
+    Click **Generate token**, give it a name you'll recognize later (for example, *Zapier sync*), and click **Generate**.
+  </Step>
+  <Step title="Copy it">
+    Copy the token from the **Save your token** window. It starts with `sf_` followed by your region, for example `sf_eu_…`.
+  </Step>
+</Steps>
+
+<Warning>
+  Your token is shown only once. Store it securely, for example in an environment variable or a secrets manager. Anyone with the token can read your account's forms.
+</Warning>
+
+## Use the token
+
+Send the token in the `Authorization` header of every request:
+
+```bash
+Authorization: Bearer sf_eu_YOUR_TOKEN
+```
+
+## Revoke a token
+
+In the **API tokens** list, click **Revoke** next to the token. Anything using it stops working right away. The **Last used** column shows whether a token is still in use before you revoke it.
+
+If a token leaks, revoke it and generate a new one.
+
+## Next steps
+
+- [Make your first API request](/superform/api/quickstart)
+- [Find your base URL](/superform/api/base-url)

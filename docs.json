@@ -34,6 +34,21 @@
               "superform/mcp",
               "superform/mcp-tools"
             ]
+          },
+          {
+            "group": "API",
+            "pages": [
+              "superform/api/quickstart",
+              "superform/api/generate-token",
+              "superform/api/base-url"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "openapi": {
+              "source": "https://eu.superform-backend.staging.spot-nik.com/api/public/v1/openapi.json",
+              "directory": "superform/api-reference"
+            }
           }
         ]
       },
