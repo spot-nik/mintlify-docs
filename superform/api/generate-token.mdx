@@ -16,7 +16,7 @@ An API token lets your own code and scripts call the SuperForm API. Each token a
     Select the **Management** tab. Your tokens are listed under **API tokens**, together with the API base URL for your region.
   </Step>
   <Step title="Generate a token">
-    Click **Generate token** and give it a name you'll recognize later (for example, *CRM sync*). The token is read only: it can list forms, get links, submissions and stats. Turn on **Read and write** only if it also needs to [open or close forms](#what-each-token-can-do). Then click **Generate**.
+    Click **Generate token** and give it a name you'll recognize later (for example, *CRM sync*). The token is read only: it can list forms, get links, submissions and stats. Turn on **Read and write** only if it also needs to [make changes to your forms](#what-each-token-can-do). Then click **Generate**.
   </Step>
   <Step title="Copy it">
     Copy the token from the **Save your token** window. It starts with `sf_` followed by your region, for example `sf_eu_…`.
@@ -24,7 +24,7 @@ An API token lets your own code and scripts call the SuperForm API. Each token a
 </Steps>
 
 <Warning>
-  Your token is shown only once. Store it securely, for example in an environment variable or a secrets manager. Anyone with the token can read your account's forms, and with a read and write token, open or close them.
+  Your token is shown only once. Store it securely, for example in an environment variable or a secrets manager. Anyone with the token can read your account's forms, and with a read and write token, change them.
 </Warning>
 
 ## What each token can do
@@ -32,7 +32,9 @@ An API token lets your own code and scripts call the SuperForm API. Each token a
 | Request | Read only | Read and write |
 |---|---|---|
 | List and get forms, get and create form links, list submissions, stats | Yes | Yes |
-| Open or close a form (`PATCH /forms/{form_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Open, close or rename a form (`PATCH /forms/{form_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Add a question (`POST /forms/{form_id}/fields`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Change a question (`PATCH /forms/{form_id}/fields/{field_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
 
 Creating a prefilled link saves nothing, so read-only tokens can do it. A token's access can't be changed later: generate a new token instead. The **Access** column in the **API tokens** list shows each token's access.
 

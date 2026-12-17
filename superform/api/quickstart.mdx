@@ -4,7 +4,7 @@ description: "Make your first request to the SuperForm API."
 keywords: ["superform", "api", "quickstart", "rest api", "monday.com", "forms", "authentication", "integration"]
 ---
 
-The SuperForm API lets you work with your forms from your own code: list them, get a form's questions, create links to fill one in (optionally with answers already filled in), list and count submissions (for your current billing month, like SuperForm's Management tab), and open or close a form.
+The SuperForm API lets you work with your forms from your own code: list them, get a form's questions, create links to fill one in (optionally with answers already filled in), list and count submissions (for your current billing month, like SuperForm's Management tab), open, close or rename a form, and add or change its questions.
 
 ## Prerequisites
 
@@ -94,8 +94,8 @@ Errors return a JSON body with a stable `error_code` to branch on and a `message
 | 403 | `MONDAY_NOT_CONNECTED` | The token's owner needs to open SuperForm in monday.com once, then try again. |
 | 503 | `OWNER_CHECK_FAILED` | monday.com couldn't confirm the token's owner right now. Try again in a moment. |
 | 503 | `PLAN_UNAVAILABLE` | Your plan couldn't be read right now, so stats and submissions can't tell your billing month. Try again in a minute. |
-| 404 | `NOT_FOUND` | No form with this id in your account. |
-| 400 | `INVALID_REQUEST` | The request can't be done, for example an item that isn't on the form's board. |
+| 404 | `NOT_FOUND` | No form with this id in your account, or no question with this id on the form. |
+| 400 | `INVALID_REQUEST` | The request can't be done, for example an item that isn't on the form's board, or a new question without `page_id` on a form with several pages. |
 
 A parameter with a wrong type or out of range returns `422` with the details of each invalid field.
 
