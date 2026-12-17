@@ -34,7 +34,10 @@ An API token lets your own code and scripts call the SuperForm API. Each token a
 | List and get forms, get and create form links, list submissions, stats | Yes | Yes |
 | Open, close or rename a form (`PATCH /forms/{form_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
 | Add a question (`POST /forms/{form_id}/fields`) | No: `403 READ_ONLY_TOKEN` | Yes |
-| Change a question (`PATCH /forms/{form_id}/fields/{field_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Change or move a question (`PATCH /forms/{form_id}/fields/{field_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Rename a page or reorder its questions (`PATCH /forms/{form_id}/pages/{page_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Change settings (`PATCH /forms/{form_id}/settings`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Change restrictions (`PATCH /forms/{form_id}/restrictions`) | No: `403 READ_ONLY_TOKEN` | Yes |
 
 Creating a prefilled link saves nothing, so read-only tokens can do it. A token's access can't be changed later: generate a new token instead. The **Access** column in the **API tokens** list shows each token's access.
 
