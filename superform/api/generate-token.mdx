@@ -1,0 +1,65 @@
+---
+title: "Generate an API token"
+description: "Create an API token to authenticate requests to the SuperForm API."
+keywords: ["superform", "api token", "authentication", "api key", "bearer token", "monday.com", "access token", "read only", "read and write", "permissions"]
+---
+
+An API token lets your own code and scripts call the SuperForm API. Each token acts as the person who created it: it reads the forms of their monday.com account.
+
+## Steps
+
+<Steps>
+  <Step title="Open SuperForm">
+    In monday.com, open the SuperForm app.
+  </Step>
+  <Step title="Go to the Management tab">
+    Select the **Management** tab. Your tokens are listed under **API tokens**, together with the API base URL for your region.
+  </Step>
+  <Step title="Generate a token">
+    Click **Generate token** and give it a name you'll recognize later (for example, *CRM sync*). The token is read only: it can list forms, get links, submissions and stats. Turn on **Read and write** only if it also needs to [make changes to your forms](#what-each-token-can-do). Then click **Generate**.
+  </Step>
+  <Step title="Copy it">
+    Copy the token from the **Save your token** window. It starts with `sf_` followed by your region, for example `sf_eu_…`.
+  </Step>
+</Steps>
+
+<Warning>
+  Your token is shown only once. Store it securely, for example in an environment variable or a secrets manager. Anyone with the token can read your account's forms, and with a read and write token, change them.
+</Warning>
+
+## What each token can do
+
+| Request | Read only | Read and write |
+|---|---|---|
+| List and get forms, get form texts, get and create form links, list submissions, stats | Yes | Yes |
+| Open, close or rename a form (`PATCH /forms/{form_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Add a question (`POST /forms/{form_id}/fields`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Change or move a question (`PATCH /forms/{form_id}/fields/{field_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Add a page (`POST /forms/{form_id}/pages`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Rename a page or reorder its questions (`PATCH /forms/{form_id}/pages/{page_id}`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Change settings (`PATCH /forms/{form_id}/settings`) | No: `403 READ_ONLY_TOKEN` | Yes |
+| Change restrictions (`PATCH /forms/{form_id}/restrictions`) | No: `403 READ_ONLY_TOKEN` | Yes (the password only with the form owner's token) |
+| Translate a form (`PATCH /forms/{form_id}/texts`) | No: `403 READ_ONLY_TOKEN` | Yes |
+
+Creating a prefilled link saves nothing, so read-only tokens can do it. A token's access can't be changed later: generate a new token instead. The **Access** column in the **API tokens** list shows each token's access.
+
+## Use the token
+
+Send the token in the `Authorization` header of every request:
+
+```bash
+Authorization: Bearer sf_eu_YOUR_TOKEN
+```
+
+## Revoke a token
+
+In the **API tokens** list, click **Revoke** next to the token. Anything using it stops working right away. The **Last used** column shows whether a token is still in use before you revoke it.
+
+If a token leaks, revoke it and generate a new one.
+
+A token also stops working on its own when the person who created it is removed or deactivated in your monday.com account.
+
+## Next steps
+
+- [Make your first API request](/superform/api/quickstart)
+- [Find your base URL](/superform/api/base-url)
