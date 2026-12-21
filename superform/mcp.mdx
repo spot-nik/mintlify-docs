@@ -16,19 +16,11 @@ SuperForm hosts the MCP server for you. You add its URL to your AI client and si
 
 ## Your MCP URL
 
-Use the URL for the region your monday.com account is hosted in:
+Every SuperForm account uses the same MCP URL:
 
-{/* TODO: fill in each region's SuperForm backend URL before publishing. */}
-
-| Region | MCP URL |
-|--------|---------|
-| Europe | `https://EU_SUPERFORM_BACKEND/mcp` |
-| United States | `https://US_SUPERFORM_BACKEND/mcp` |
-| Israel | `https://IL_SUPERFORM_BACKEND/mcp` |
-
-<Note>
-  If you connect with another region's URL, you can sign in, but you won't see your forms. Switch to the URL for your region.
-</Note>
+```
+https://eu.superform-backend.spot-nik.com/mcp
+```
 
 ## Setup
 
@@ -133,10 +125,9 @@ Remove the SuperForm server or connector from your AI client. To connect again l
 
 | Problem | What to do |
 |---------|------------|
-| `redirect_uri is not registered for this app` on the monday.com screen | You're using an MCP URL that isn't set up for sign-in. Check the URL against the table above. |
+| `redirect_uri is not registered for this app` on the monday.com screen | You're using an MCP URL that isn't set up for sign-in. Check it against [your MCP URL](#your-mcp-url). |
 | `Authorization session mismatch` | The sign-in window was opened from an old or shared link. Start the connection again from your AI client. |
 | `Invalid or expired authorization transaction` | The sign-in took too long. Start the connection again from your AI client. |
-| Signed in, but no forms are listed | Your account is hosted in another region. Switch to the MCP URL for your region. |
 | `Form … not found` | Check the form name or id. You can only reach forms in your own monday.com account. |
 
 ## Related

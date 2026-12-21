@@ -13,13 +13,13 @@ An API token lets your own code and scripts call the SuperForm API. Each token a
     In monday.com, open the SuperForm app.
   </Step>
   <Step title="Go to the Management tab">
-    Select the **Management** tab. Your tokens are listed under **API tokens**, together with the API base URL for your region.
+    Select the **Management** tab. Your tokens are listed under **API tokens**, together with the API base URL.
   </Step>
   <Step title="Generate a token">
     Click **Generate token** and give it a name you'll recognize later (for example, *CRM sync*). The token is read only: it can list forms, get links, submissions and stats. Turn on **Read and write** only if it also needs to [make changes to your forms](#what-each-token-can-do). Then click **Generate**.
   </Step>
   <Step title="Copy it">
-    Copy the token from the **Save your token** window. It starts with `sf_` followed by your region, for example `sf_eu_…`.
+    Copy the token from the **Save your token** window. It starts with `sf_`.
   </Step>
 </Steps>
 
@@ -48,7 +48,7 @@ Creating a prefilled link saves nothing, so read-only tokens can do it. A token'
 Send the token in the `Authorization` header of every request:
 
 ```bash
-Authorization: Bearer sf_eu_YOUR_TOKEN
+Authorization: Bearer sf_YOUR_TOKEN
 ```
 
 ## Revoke a token

@@ -10,20 +10,20 @@ The SuperForm API lets you work with your forms from your own code: list them, g
 
 - SuperForm installed on your monday.com account
 - An API token: see [Generate an API token](/superform/api/generate-token)
-- Your region's base URL: see [Base URL](/superform/api/base-url)
+- The base URL: see [Base URL](/superform/api/base-url)
 
 ## List your forms
 
 <CodeGroup>
 
 ```bash curl
-curl https://EU_SUPERFORM_BACKEND/api/public/v1/forms \
+curl https://eu.superform-backend.spot-nik.com/api/public/v1/forms \
   -H "Authorization: Bearer YOUR_API_TOKEN"
 ```
 
 ```javascript JavaScript
 const response = await fetch(
-  "https://EU_SUPERFORM_BACKEND/api/public/v1/forms",
+  "https://eu.superform-backend.spot-nik.com/api/public/v1/forms",
   {
     headers: { Authorization: "Bearer YOUR_API_TOKEN" }
   }
@@ -36,7 +36,7 @@ console.log(data);
 import requests
 
 response = requests.get(
-    "https://EU_SUPERFORM_BACKEND/api/public/v1/forms",
+    "https://eu.superform-backend.spot-nik.com/api/public/v1/forms",
     headers={"Authorization": "Bearer YOUR_API_TOKEN"}
 )
 print(response.json())
@@ -88,7 +88,6 @@ Errors return a JSON body with a stable `error_code` to branch on and a `message
 |--------|--------------|------------|
 | 401 | `MISSING_TOKEN` | Send the `Authorization: Bearer <token>` header. |
 | 401 | `INVALID_TOKEN` | The token is wrong or was revoked. [Generate a new one](/superform/api/generate-token). |
-| 401 | `WRONG_REGION` | The token belongs to another region. Use the URL named in the message. |
 | 401 | `TOKEN_OWNER_INACTIVE` | The person who created the token is no longer an active member of the monday.com account. An active member needs to [generate a new token](/superform/api/generate-token). |
 | 403 | `READ_ONLY_TOKEN` | The token is read-only and the request changes something. [Generate a read and write token](/superform/api/generate-token#what-each-token-can-do). |
 | 403 | `MONDAY_NOT_CONNECTED` | The token's owner needs to open SuperForm in monday.com once, then try again. |
