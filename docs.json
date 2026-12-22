@@ -81,10 +81,6 @@
               "superplanner/api/generate-token",
               "superplanner/api/base-url"
             ]
-          },
-          {
-            "group": "API Reference",
-            "openapi": "https://live1-service-7042312-f94c764b.us.monday.app/api/public/v1/openapi.json"
           }
         ]
       },
