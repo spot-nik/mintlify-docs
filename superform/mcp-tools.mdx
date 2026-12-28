@@ -327,7 +327,8 @@ Changes one access restriction from the builder's Restrictions tab. For example:
 |-------------|-------|-------|
 | `password` | The password people must enter. `""` or `null` removes it. Only the form's owner can change it. | All |
 | `allowCaptcha` | `true` to require a CAPTCHA | All |
-| `allowEditByBoardOwnersOnly` | `true` so only the board's owners can edit | All |
+| `editBy` | Who can edit the form in the builder: `"everyone"` or `"owners"` (only the board's owners). To pick people, use `editByUsers`. | All |
+| `editByUsers` | A list of monday user ids, such as `["201", "202"]`. Switches *Edit by* to Custom, so only these people and the board's owners can edit. Send the whole list: it replaces the current one. | All |
 | `dateRestriction` | `{"startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD"}`. Either date can be `null`. | All |
 | `responseLimit` | Maximum number of answers, 1 or more | All |
 | `saveAsDraft` | `true` lets people save a draft | Insert |
@@ -335,6 +336,8 @@ Changes one access restriction from the builder's Restrictions tab. For example:
 | `passwordColumnId` | A text or item ID column holding each item's own password | Update |
 | `responseLimitColumnId` | A numbers column holding each item's own answer limit | Update |
 | `dateRestrictionPerItem` | `{"startDateColumnId": "<date column>", "endDateColumnId": "<date column>"}` | Update |
+
+Board owners can always edit the form, whatever *Edit by* is set to. User ids in `editByUsers` must belong to active users in your account.
 
 Columns and labels are checked against your board. A wrong column type or a label that doesn't exist is rejected, and the error lists the valid ones. `get_form` shows whether a password is set, but never the password itself.
 
